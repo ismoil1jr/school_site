@@ -1,0 +1,76 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>14-maktab - Bosh sahifa</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header qismi -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <img src="{% static 'images/photo_2025-04-30_22-29-56.jpg' %}" alt="Maktab logotipi">
+                <h1>14-maktab</h1>
+            </div>
+            <nav class="navbar">
+                <ul>
+                    <li><a href="{% url 'home' %}">Bosh sahifa</a></li>
+                    <li><a href="{% url 'news' %}">Yangiliklar</a></li>
+                    <li><a href="{% url 'teacher' %}">O'qituvchilar</a></li>
+                    <li><a href="{% url 'students' %}">A'lochi o'quvchilar</a></li>
+                    <li><a href="{% url 'contact' %}">Bog'lanish</a></li>
+                    <li><a href="{% url 'about' %}">maktab haqida</a></li>
+                </ul>
+            </nav>
+            <div class="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+
+    {% block content %}
+
+    {% endblock %}
+
+
+    <!-- Footer qismi -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section links">
+                    <h3>Tezkor havolalar</h3>
+                    <ul>
+                        <li><a href="{% url 'home' %}">Bosh sahifa</a></li>
+                        <li><a href="{% url 'news' %}">Yangiliklar</a></li>
+                        <li><a href="{% url 'teacher' %}">O'qituvchilar</a></li>
+                        <li><a href="{% url 'students' %}">A'lochi o'quvchilar</a></li>
+                        <li><a href="{% url 'about' %}">maktab haqida</a></li>
+                        <li><a href="{% url 'contact' %}">Bog'lanish</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section contact">
+                    <h3>Aloqa</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> Manzil: Toshkent tumani 14-maktab</p>
+                    <p><i class="fas fa-phone"></i><a href="+998901234567"></a> Telefon: +998 90 123 45 67</p>
+                    <p><i class="fas fa-envelope"></i><a href="14_maktab@gmail.com"></a> Email: 14_maktab@gmail.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025  14-maktab. Barcha huquqlar himoyalangan.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- base.html ning oxiriga qo'shing -->
+<!-- base.html faylida (</body> yopilishidan oldin) -->
+    <script src="{% static 'js/news-slider.js' %}"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

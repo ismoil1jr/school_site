@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Sahifa sarlavhasi -->
+<section class="page-header about-header">
+    <link rel="stylesheet" href="{% static 'css/about.css' %}">
+    <div class="container">
+        <h1>14-umumiy o‘rta ta’lim maktabi haqida</h1>
+        <p>Bizning maktabimiz - bilim, tarbiya va innovatsiyalar markazi</p>
+    </div>
+</section>
+
+<!-- Asosiy ma'lumotlar -->
+    <section class="about-intro">
+        <div class="container">
+            <div class="about-grid">
+                {% for ab in about %}
+                    <div class="about-content">
+                        <h2 class="section-title">{{ ab.tag }}</h2>
+                        <p class="highlight-text">{{ ab.title }}</p>
+                        <div class="mission-vision">
+                        </div>
+                        <p>{{ ab.text }}</p>
+                        <p>{{ ab.url }}</p>
+                    </div>
+
+                <div class="about-image">
+                    <img src="{{ ab.image.url }}" alt="14-maktab binosi" class="featured-image">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+
+
+<!-- Bog'lanish uchun -->
+<section class="contact-cta">
+    <div class="container">
+        <h2>Maktabimiz haqida ko‘proq ma'lumot olishni istaysizmi?</h2>
+        <a href="{% url 'contact' %}" class="btn btn-large">Bog‘lanish</a>
+    </div>
+</section>
+
+{% endblock %}

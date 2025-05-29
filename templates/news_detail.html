@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container news-detail">
+    <article>
+        <div class="news-header">
+            <h1>{{ news_item.title }}</h1>
+            <div class="meta-info">
+                <span class="tag">{{ news_item.tag }}</span>
+                <span class="date">{{ news_item.created_at|date:"d.m.Y H:i" }}</span>
+            </div>
+        </div>
+        
+        <!-- Slider qismi -->
+        <div class="detail-media">
+            {% if news_item.images.count > 1 %}
+            <div class="detail-slider">
+                {% for image in news_item.images.all %}
+                <div class="detail-slide {% if forloop.first %}active{% endif %}">
+                    <img src="{{ image.image.url }}" alt="{{ image.caption|default:news_item.title }}" class="detail-image">
+                    {% if image.caption %}
+                    <p class="image-caption">{{ image.caption }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+                <button class="slider-nav prev">❮</button>
+                <button class="slider-nav next">❯</button>
+                
+                <div class="slider-dots">
+                    {% for image in news_item.images.all %}
+                    <span class="dot {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}"></span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="single-image">
+                <img src="{{ news_item.image.url }}" alt="{{ news_item.title }}" class="detail-image">
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Matn kontenti -->
+        <div class="news-body">
+            {{ news_item.text|linebreaks }}
+        </div>
+        
+        <!-- Qo'shimcha funksiyalar -->
+        <div class="news-footer">
+            <div class="social-share">
+                <span>Ulashish:</span>
+                <a href="#" class="social-icon telegram"><i class="fab fa-telegram"></i></a>
+                <a href="#" class="social-icon facebook"><i class="fab fa-facebook"></i></a>
+                <a href="#" class="social-icon twitter"><i class="fab fa-twitter"></i></a>
+            </div>
+            <a href="{% url 'news' %}" class="back-link">← Barcha yangiliklar</a>
+        </div>
+    </article>
+</div>
+
+
+<!-- Yangiliklar qismi -->
+<section class="news-section">
+    <div class="container">
+        <h2 class="section-title">Yangiliklar</h2>
+        <div class="news-grid">
+            {% for new in news %}
+            <div class="news-card">
+                <!-- Asosiy rasm va slider -->
+                <div class="news-image-container">
+                    <!-- Asosiy rasm (News modelidagi image) -->
+                    <img src="{{ new.image.url }}" alt="{{ new.title }}" class="main-image">
+                    
+                    <!-- Qo'shimcha rasmlar uchun slider (agar mavjud bo'lsa) -->
+                    {% if new.image.all %}
+                    <div class="news-slider">
+                        {% for image in new.image.all %}
+                        <div class="slider-image {% if forloop.first %}active{% endif %}">
+                            <img src="{{ image.image.url }}" alt="{{ image.caption|default:new.title }}">
+                        </div>
+                        {% endfor %}
+                        
+                        <button class="slider-nav prev">←</button>
+                        <button class="slider-nav next">→</button>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="news-content">
+                    <span class="news-tag">{{ new.tag }}</span>
+                    <h3>{{ new.title }}</h3>
+                    <p>{{ new.text|truncatechars:30 }}</p>
+                    <a href="{% url 'news_detail' new.id %}" class="read-more">Batafsil o'qish</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

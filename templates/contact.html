@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="page-header about-header">
+    <link rel="stylesheet" href="{% static 'css/about.css' %}">
+    <div class="container">
+        <h1>Biz bilan bog'laning</h1>
+    </div>
+</section>
+<div class="contact-container">
+    <link rel="stylesheet" href="{% static 'css/contact.css' %}">
+    <!-- Header qismi -->
+    <div class="contact-header">
+        <p>Savollaringiz yoki takliflaringiz bo'lsa, quyidagi forma orqali yuborishingiz mumkin</p>
+    </div>
+
+    <!-- Asosiy kontent -->
+    <div class="contact-wrapper">
+        <!-- Kontakt forma -->
+        <div class="contact-form-container">
+            <form id="contactForm" class="contact-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="name">Ismingiz</label>
+                    <input type="text" id="name" name="name" required placeholder="Ismingizni kiriting">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Elektron pochta</label>
+                    <input type="email" id="email" name="email" required placeholder="Email manzilingiz">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Telefon raqam</label>
+                    <input type="tel" id="phone" name="phone" placeholder="+998 ___ __ __ __">
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Mavzu</label>
+                    <select id="subject" name="subject">
+                        <option value="question">Savol</option>
+                        <option value="suggestion">Taklif</option>
+                        <option value="feedback">Fikr-mulohaza</option>
+                        <option value="other">Boshqa</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Xabaringiz</label>
+                    <textarea id="message" name="message" rows="5" required placeholder="Xabaringizni yozing..."></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <span class="btn-text">Xabarni yuborish</span>
+                    <span class="loading-spinner" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </span>
+                </button>
+
+                <div id="formMessage" class="form-message"></div>
+            </form>
+        </div>
+
+        <!-- Kontakt ma'lumotlari -->
+        <div class="contact-info-container">
+            <h2>Aloqa ma'lumotlari</h2>
+            
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div class="info-content">
+                    <h3>Manzilimiz</h3>
+                    <p>Toshkent tumani 14-maktab</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="fas fa-phone-alt"></i>
+                </div>
+                <div class="info-content">
+                    <h3>Telefon raqamlar</h3>
+                    <p>+998 71 123 45 67</p>
+                    <p>+998 90 987 65 43 (Qabulxona)</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="info-content">
+                    <h3>Elektron pochta</h3>
+                    <p> <a href="ismoilerkinov87@gmail.com"></a>ismoilerkinov87@gmail.com</p>
+                    <p> <a href="ismoilerkinov87@gmail.com"></a>ismoilerkinov87@gmail.com (Qabul uchun)</p>
+                </div>
+            </div>
+
+            <div class="social-links">
+                <h3>Ijtimoiy tarmoqlar</h3>
+                <div class="social-icons">
+                    <a href="https://t.me/tosh_tum_14_maktab" class="social-icon" aria-label="Telegram">
+                        <i class="fab fa-telegram"></i>
+                    </a>
+                    <a href="#" class="social-icon" aria-label="Facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="social-icon" aria-label="Instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="social-icon" aria-label="YouTube">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+<!-- Modal oyna (muvaffaqiyatli yuborilganda) -->
+<div id="successModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h2>Xabaringiz muvaffaqiyatli yuborildi!</h2>
+        <p>Tez orada siz bilan bog'lanamiz. Rahmat!</p>
+        <button id="closeModal" class="modal-close-btn">Yopish</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const contactForm = document.getElementById('contactForm');
+    const submitBtn = contactForm.querySelector('.submit-btn');
+    const btnText = contactForm.querySelector('.btn-text');
+    const spinner = contactForm.querySelector('.loading-spinner');
+    const formMessage = document.getElementById('formMessage');
+    const successModal = document.getElementById('successModal');
+    const closeModal = document.getElementById('closeModal');
+
+    // Telefon raqam formati
+    const phoneInput = document.getElementById('phone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 0) value = '+' + value;
+            if (value.length > 4) value = value.substring(0, 4) + ' ' + value.substring(4);
+            if (value.length > 7) value = value.substring(0, 7) + ' ' + value.substring(7);
+            if (value.length > 10) value = value.substring(0, 10) + ' ' + value.substring(10);
+            if (value.length > 13) value = value.substring(0, 13) + ' ' + value.substring(13);
+            e.target.value = value.substring(0, 17);
+        });
+    }
+
+    // Formani yuborish
+    contactForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        // Yuklanish animatsiyasi
+        btnText.style.display = 'none';
+        spinner.style.display = 'inline-block';
+        submitBtn.disabled = true;
+        formMessage.textContent = '';
+        formMessage.className = 'form-message';
+
+        try {
+            const formData = new FormData(contactForm);
+            const response = await fetch('{% url "contact" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': contactForm.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Muvaffaqiyatli yuborildi
+                contactForm.reset();
+                successModal.style.display = 'flex';
+            } else {
+                // Xato xabari
+                formMessage.textContent = data.error || 'Xabar yuborishda xato yuz berdi. Iltimos, keyinroq urunib ko\'ring.';
+                formMessage.classList.add('error');
+            }
+        } catch (error) {
+            formMessage.textContent = 'Tarmoq xatosi yuz berdi. Internet aloqasini tekshiring.';
+            formMessage.classList.add('error');
+        } finally {
+            // Yuklanish animatsiyasini to'xtatish
+            btnText.style.display = 'inline-block';
+            spinner.style.display = 'none';
+            submitBtn.disabled = false;
+        }
+    });
+
+    // Modalni yopish
+    closeModal.addEventListener('click', function() {
+        successModal.style.display = 'none';
+    });
+
+    // Modal tashqarisiga bosganda yopish
+    window.addEventListener('click', function(e) {
+        if (e.target === successModal) {
+            successModal.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+    <title>14-maktab - A'lochi o'quvchilar</title>
+
+    <!-- A'lochi o'quvchilar sahifasi kontenti -->
+    <section class="page-header about-header">
+        <link rel="stylesheet" href="{% static 'css/about.css' %}">
+        <div class="container">
+            <h1>A'lochi o'quvchilar</h1>
+            <p>Maktabimizning eng yaxshi natijalarga erishgan o'quvchilari</p>
+        </div>
+    </section>
+
+    <section class="top-students">
+        <div class="container">
+            <div class="section-title">
+                <h2>Maktabimizning eng yaxshi o'quvchilari</h2>
+            </div>
+            
+            <div class="students-leaderboard">
+                <div class="leaderboard-header">
+                    <div class="rank">#</div>
+                    <div class="name">Ism Familiya</div>
+                    <div class="class">Sinf</div>
+                    <div class="achievement">Yutuqlar</div>
+                </div>
+                
+                {% for student in students %}
+                    <div class="student-row top{{ forloop.counter }}">
+                        <div class="rank">{{ forloop.counter }}</div>
+                        <div class="student-info">
+                            <div class="student-image">
+                                {% if student.image %}
+                                <img src="{{ student.image.url }}" alt="O'quvchi rasmi">
+                                {% else %}
+                                <img src="{% static 'images/default_student.jpg' %}" alt="Default rasm">
+                                {% endif %}
+                            </div>
+                            <div class="name">{{ student.ism_familya }}</div>
+                        </div>
+                        <div class="class">{{ student.sinf }}</div>
+                        <div class="achievement">
+                            <ul>
+                                <li>{{ student.yutuqlari }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+    <!-- Hero qismi -->
+
+    <section class="page-header about-header">
+        <link rel="stylesheet" href="{% static 'css/about.css' %}">
+        <div class="container">
+            <h1>Xush kelibsiz</h1>
+            <p>Maktabimizning rasmiy veb-saytiga xush kelibsiz. Biz bilan birga bilim va tarbiya sari!</p>
+        </div>
+    </section>
+
+
+ 
+
+    <!-- Yangiliklar qismi -->
+    <section class="news-section">
+        <div class="container">
+            <h2 class="section-title">Maktabimiz Yangiliklari</h2>
+            <div class="news-grid">
+                {% for new in news %}
+                <div class="news-card">
+                    <!-- Asosiy rasm va slider -->
+                    <div class="news-image-container">
+                        <!-- Asosiy rasm (News modelidagi image) -->
+                        <img src="{{ new.image.url }}" alt="{{ new.title }}" class="main-image">
+                        
+                        <!-- Qo'shimcha rasmlar uchun slider (agar mavjud bo'lsa) -->
+                        {% if new.image.all %}
+                        <div class="news-slider">
+                            {% for image in new.image.all %}
+                            <div class="slider-image {% if forloop.first %}active{% endif %}">
+                                <img src="{{ image.image.url }}" alt="{{ image.caption|default:new.title }}">
+                            </div>
+                            {% endfor %}
+                            
+                            <button class="slider-nav prev">←</button>
+                            <button class="slider-nav next">→</button>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="news-content">
+                        <span class="news-tag">{{ new.tag }}</span>
+                        <h3>{{ new.title }}</h3>
+                        <p>{{ new.text|truncatechars:30 }}</p>
+                        <a href="{% url 'news_detail' new.id %}" class="read-more">Batafsil o'qish</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="top-students">
+        <div class="container">
+            <div class="section-title">
+                <h2>Maktabimizning eng yaxshi o'quvchilari</h2>
+            </div>
+            
+            <div class="students-leaderboard">
+                <div class="leaderboard-header">
+                    <div class="rank">#</div>
+                    <div class="name">Ism Familiya</div>
+                    <div class="class">Sinf</div>
+                    <div class="achievement">Yutuqlar</div>
+                </div>
+                
+                {% for student in students %}
+                    <div class="student-row top{{ forloop.counter }}">
+                        <div class="rank">{{ forloop.counter }}</div>
+                        <div class="student-info">
+                            <div class="student-image">
+                                {% if student.image %}
+                                <img src="{{ student.image.url }}" alt="O'quvchi rasmi">
+                                {% else %}
+                                <img src="{% static 'images/default_student.jpg' %}" alt="Default rasm">
+                                {% endif %}
+                            </div>
+                            <div class="name">{{ student.ism_familya }}</div>
+                        </div>
+                        <div class="class">{{ student.sinf }}</div>
+                        <div class="achievement">
+                            <ul>
+                                <li>{{ student.yutuqlari }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Video qismi -->
+    <section class="video-section">
+        {% for vd in video %}
+            <div class="container">
+                <h2 class="section-title">{{ vd.title }}</h2>
+                <div class="video-container">
+                    <iframe width="100%" height="500" src="{{ vd.video }}" frameborder="0" allowfullscreen></iframe>
+                </div>
+            </div>
+        {% endfor %}
+    </section>
+
+    
+{% endblock %}
+
