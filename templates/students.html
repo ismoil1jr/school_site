@@ -38,7 +38,7 @@
                                 <img src="{% static 'images/default_student.jpg' %}" alt="Default rasm">
                                 {% endif %}
                             </div>
-                            <div class="name">{{ student.ism_familya }}</div>
+                            <a href="{% url 'student_detail' student.id %}" class="name">{{ student.ism_familya }}</a>
                         </div>
                         <div class="class">{{ student.sinf }}</div>
                         <div class="achievement">

@@ -14,6 +14,8 @@ def home(request):
     }
     return render(request, 'index.html', contaxt)
 
+# def Blog_detail(request):
+    
 
 def news(request):
     news = News.objects.all()
@@ -32,7 +34,16 @@ def students(request):
     context = {
         'students': students,
     }
+
     return render(request, 'students.html', context)
+
+
+def student_detail(request, id):
+    student_detail = Students.objects.get(id=id)
+    context = {
+        'student_detail': student_detail,
+    }
+    return render(request, 'student_detail.html', context)
 
 
 def teacher(request):
@@ -52,6 +63,7 @@ def news_detail(request, pk):
         'news': news,
     }
     return render(request, 'news_detail.html', context)
+
 
 def about(request):
     about = About.objects.all()

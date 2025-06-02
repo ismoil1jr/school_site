@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+    <title>14-maktab - O'quvchi tafsilotlari</title>
+
+    <section class="page-header about-header">
+        <link rel="stylesheet" href="{% static 'css/about.css' %}">
+        <div class="container">
+            <h1>{{ student_detail.ism_familya }}</h1>
+            <p>O'quvchi haqida batafsil ma'lumot</p>
+        </div>
+    </section>
+
+    <section class="student-detail">
+        <div class="container">
+            <div class="section-title">
+                <h2>{{ student_detail.ism_familya }}</h2>
+            </div>
+            <div class="student-info">
+                <div class="student-image">
+                    {% if student_detail.image %}
+                        <img src="{{ student_detail.image.url }}" alt="O'quvchi rasmi">
+                    {% else %}
+                        <img src="{% static 'images/default_student.jpg' %}" alt="Default rasm">
+                    {% endif %}
+                </div>
+                <p><strong>Sinf:</strong> {{ student_detail.sinf }}</p>
+                <p><strong>Yutuqlar:</strong> {{ student_detail.yutuqlari }}</p>
+            </div>
+        </div>
+    </section>
+{% endblock %}
