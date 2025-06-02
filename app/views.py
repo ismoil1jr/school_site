@@ -1,6 +1,8 @@
-from django.shortcuts import render
-from .models import School, News, Students, Teacher, Video,About
+from django.shortcuts import render,redirect
+from .models import School, News, Students, Teacher, Video,About,Comment
 from django.shortcuts import render, get_object_or_404
+from .forms import CommentForm
+
 
 # Create your views here.
 def home(request):
@@ -39,9 +41,25 @@ def students(request):
 
 
 def student_detail(request, id):
-    student_detail = Students.objects.get(id=id)
+    student_detail = get_object_or_404(Students, id=id)
+    comments = student_detail.comments.order_by('-created_at')  # Eng yangi izohlar yuqorida
+
+    if request.method == 'POST':
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            Comment.objects.create(
+                student=student_detail,
+                author=form.cleaned_data['author'],
+                text=form.cleaned_data['text']
+            )
+            return redirect('student_detail', id=id)
+    else:
+        form = CommentForm()
+
     context = {
         'student_detail': student_detail,
+        'comments': comments,
+        'form': form,
     }
     return render(request, 'student_detail.html', context)
 

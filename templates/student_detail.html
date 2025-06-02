@@ -2,32 +2,214 @@
 {% load static %}
 
 {% block content %}
-    <title>14-maktab - O'quvchi tafsilotlari</title>
+    <title>14-maktab - {{ student_detail.ism_familya }} tafsilotlari</title>
 
+    <!-- Page Header -->
     <section class="page-header about-header">
         <link rel="stylesheet" href="{% static 'css/about.css' %}">
         <div class="container">
             <h1>{{ student_detail.ism_familya }}</h1>
-            <p>O'quvchi haqida batafsil ma'lumot</p>
+            <p>Maktabimizning faxrli o'quvchisi haqida ko'proq bilib oling</p>
         </div>
     </section>
 
+    <!-- Student Details Section -->
     <section class="student-detail">
         <div class="container">
-            <div class="section-title">
-                <h2>{{ student_detail.ism_familya }}</h2>
-            </div>
-            <div class="student-info">
+            <div class="student-info-card">
                 <div class="student-image">
                     {% if student_detail.image %}
-                        <img src="{{ student_detail.image.url }}" alt="O'quvchi rasmi">
+                        <img src="{{ student_detail.image.url }}" alt="{{ student_detail.ism_familya }} rasmi" class="profile-img">
                     {% else %}
-                        <img src="{% static 'images/default_student.jpg' %}" alt="Default rasm">
+                        <img src="{% static 'images/default_student.jpg' %}" alt="Default rasm" class="profile-img">
                     {% endif %}
                 </div>
-                <p><strong>Sinf:</strong> {{ student_detail.sinf }}</p>
-                <p><strong>Yutuqlar:</strong> {{ student_detail.yutuqlari }}</p>
+                <div class="student-details">
+                    <h2>{{ student_detail.ism_familya }}</h2>
+                    <p><strong>Sinf:</strong> {{ student_detail.sinf }}</p>
+                    <p><strong>Yutuqlar:</strong></p>
+                    <ul class="achievements-list">
+                        {% for yutuq in student_detail.yutuqlari.splitlines %}
+                            <li>{{ yutuq }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
             </div>
         </div>
     </section>
+
+    <!-- Comments Section -->
+    <section class="comments-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Fikr va Izohlar</h2>
+            </div>
+            <!-- Comment Form -->
+            <div class="comment-form">
+                <h3>Fikringizni bildiring</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="{{ form.author.id_for_label }}">{{ form.author.label }}</label>
+                        {{ form.author }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>
+                        {{ form.text }}
+                    </div>
+                    <button type="submit" class="btn-submit">Izoh qoldirish</button>
+                </form>
+            </div>
+            <!-- Comments List -->
+            <div class="comments-list">
+                {% for comment in comments %}
+                    <div class="comment">
+                        <div class="comment-header">
+                            <strong>{{ comment.author }}</strong>
+                            <span>{{ comment.created_at|date:"d.m.Y H:i" }}</span>
+                        </div>
+                        <p>{{ comment.text }}</p>
+                    </div>
+                {% empty %}
+                    <p>Hozircha izohlar yo'q. Birinchi bo'lib fikringizni bildiring!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <style>
+        /* Inline styles for enhanced visual appeal */
+        .student-detail {
+            padding: 50px 0;
+            background: linear-gradient(135deg, #e6f0fa 0%, #b8d8ff 100%);
+        }
+        .student-info-card {
+            display: flex;
+            flex-wrap: wrap;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            padding: 30px;
+            margin-top: 20px;
+            transition: transform 0.3s ease;
+        }
+        .student-info-card:hover {
+            transform: translateY(-5px);
+        }
+        .student-image {
+            flex: 1;
+            min-width: 250px;
+            text-align: center;
+        }
+        .profile-img {
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 0; /* To'rtburchak shakl */
+            border: 3px solid #007bff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+        .student-details {
+            flex: 2;
+            padding: 20px;
+        }
+        .student-details h2 {
+            color: #007bff;
+            margin-bottom: 20px;
+        }
+        .achievements-list {
+            list-style: none;
+            margin-left: 0;
+        }
+        .achievements-list li {
+            background: #f8f9fa;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+        .achievements-list li:hover {
+            background: #e9ecef;
+        }
+        .comments-section {
+            padding: 50px 0;
+            background: #f8f9fa;
+        }
+        .comment-form {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        .btn-submit {
+            background: #007bff;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease;
+        }
+        .btn-submit:hover {
+            background: #0056b3;
+        }
+        .comments-list {
+            margin-top: 20px;
+        }
+        .comment {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .comment:hover {
+            transform: translateY(-3px);
+        }
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .comment-header strong {
+            color: #007bff;
+        }
+        .comment-header span {
+            color: #666;
+            font-size: 14px;
+        }
+        .comment p {
+            margin: 0;
+            line-height: 1.6;
+        }
+    </style>
 {% endblock %}

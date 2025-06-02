@@ -10,7 +10,7 @@ admin.site.register(Video)
 admin.site.register(About)
 # admin.py
 from django.contrib import admin
-from .models import News, NewsImage
+from .models import News, NewsImage,Comment
 
 class NewsImageInline(admin.TabularInline):
     model = NewsImage
@@ -22,3 +22,5 @@ class NewsAdmin(admin.ModelAdmin):
     inlines = [NewsImageInline]
     list_display = ['title', 'tag']
     search_fields = ['title', 'tag']
+
+admin.site.register(Comment)
