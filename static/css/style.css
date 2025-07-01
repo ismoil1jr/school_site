@@ -345,3 +345,58 @@ a {
         font-size: 0.8rem;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+/* Default - Desktop */
+.navbar ul {
+    display: flex;
+    gap: 20px;
+    list-style: none;
+}
+
+.mobile-menu {
+    display: none;
+    cursor: pointer;
+}
+
+/* Responsive - Mobile */
+@media (max-width: 768px) {
+    .navbar {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background-color: #fff;
+        display: none;
+        flex-direction: column;
+        z-index: 999;
+    }
+
+    .navbar.active {
+        display: flex;
+    }
+
+    .navbar ul {
+        flex-direction: column;
+        padding: 10px;
+    }
+
+    .mobile-menu {
+        display: block;
+    }
+
+    .logo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+}
