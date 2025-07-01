@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Farzandimni ro'yxatdan o'tkazish{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+    }
+    
+    .form-title {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #2c3e50;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #34495e;
+    }
+    
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+        transition: border 0.3s;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+        border-color: #3498db;
+        outline: none;
+    }
+    
+    .form-note {
+        font-size: 14px;
+        color: #7f8c8d;
+        margin-top: 5px;
+    }
+    
+    .submit-btn {
+        width: 100%;
+        padding: 12px;
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    
+    .submit-btn:hover {
+        background: #2980b9;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1 class="form-title">Farzandingiz haqida ma'lumot</h1>
+    <p class="text-center">Iltimos, quyidagi formani to'ldiring. Ma'lumotlaringiz maktab rahbariga yuboriladi.</p>
+    
+    <form method="post" id="studentForm">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+            <div class="alert alert-danger">
+                Iltimos, quyidagi xatolarni to'g'rilang:
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        
+        <div class="form-group">
+            <label for="id_gender">Farzandingiz:</label>
+            <select id="id_gender" name="gender" required>
+                <option value="">Tanlang</option>
+                <option value="boy" {% if form.gender.value == 'boy' %}selected{% endif %}>O'g'il</option>
+                <option value="girl" {% if form.gender.value == 'girl' %}selected{% endif %}>Qiz</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_full_name">Ism Familiya:</label>
+            <input type="text" id="id_full_name" name="full_name" 
+                   value="{{ form.full_name.value|default_if_none:'' }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_student_class">Sinf:</label>
+            <input type="text" id="id_student_class" name="student_class" 
+                   value="{{ form.student_class.value|default_if_none:'' }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_parent_phone">Telefon raqamingiz:</label>
+            <input type="tel" id="id_parent_phone" name="parent_phone" 
+                   value="{{ form.parent_phone.value|default_if_none:'' }}" 
+                   placeholder="+998901234567" required>
+            <p class="form-note">Iltimos, telefon raqamini to'g'ri formatda kiriting: +998901234567</p>
+        </div>
+        
+        <button type="submit" class="submit-btn">Ma'lumotlarni yuborish</button>
+    </form>
+</div>
+
+<script>
+document.getElementById('studentForm').addEventListener('submit', function(e) {
+    const phone = document.getElementById('id_parent_phone').value;
+    if (!/^\+998\d{9}$/.test(phone)) {
+        e.preventDefault();
+        alert('Iltimos, telefon raqamini toʻgʻri formatda kiriting: +998901234567');
+        document.getElementById('id_parent_phone').focus();
+    }
+});
+</script>
+{% endblock %}
