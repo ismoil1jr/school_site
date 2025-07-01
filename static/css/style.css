@@ -88,8 +88,16 @@ a {
 }
 
 .navbar {
-    transition: all 0.3s ease;
+    position: absolute;
+    top: 60px; /* Yoki kerak bo‘lsa 70px qil */
+    left: 0;
+    width: 100%;
+    background: #fff;
+    display: none;
+    flex-direction: column;
+    z-index: 999;
 }
+
 
 .navbar ul {
     display: flex;
@@ -133,7 +141,7 @@ a {
     }
 
     .navbar.active {
-        display: block;
+        display: flex !important;
     }
 
     .navbar ul {
