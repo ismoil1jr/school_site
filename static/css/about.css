@@ -15,61 +15,61 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: url('{% static "images/photo_2025-04-30_22-29-56.jpg" %}') no-repeat center center/cover;
+    background: url('{% static "images/photo_2025-04-30_22-29-56.jpg/" %}') repeat;
     opacity: 0.1;
 }
 
 .page-header.about-header h1 {
     font-size: 3rem;
-    margin-bottom: 15px;
+    margin-bottom: 20px;
     text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
     animation: fadeInDown 1s ease;
 }
 
 .page-header.about-header p {
-    font-size: 1.2rem;
-    max-width: 90%;
+    font-size: 1.3rem;
+    max-width: 800px;
     margin: 0 auto;
     animation: fadeInUp 1s ease;
 }
 
 /* Asosiy kontent */
 .about-intro {
-    padding: 60px 0;
+    padding: 80px 0;
     background-color: #f9f9f9;
 }
 
 .container {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 15px;
+    padding: 0 20px;
 }
 
 .about-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 30px;
+    gap: 50px;
     align-items: center;
 }
 
 .about-content {
     background: white;
-    padding: 30px;
-    border-radius: 8px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
     transition: transform 0.3s ease;
 }
 
 .about-content:hover {
-    transform: translateY(-8px);
+    transform: translateY(-10px);
 }
 
 .section-title {
     color: #3498db;
-    font-size: 1.6rem;
-    margin-bottom: 15px;
+    font-size: 1.8rem;
+    margin-bottom: 20px;
     position: relative;
-    padding-bottom: 8px;
+    padding-bottom: 10px;
 }
 
 .section-title::after {
@@ -77,34 +77,34 @@
     position: absolute;
     bottom: 0;
     left: 0;
-    width: 50px;
-    height: 2px;
+    width: 60px;
+    height: 3px;
     background: #e74c3c;
 }
 
 .highlight-text {
-    font-size: 1.1rem;
+    font-size: 1.2rem;
     color: #e74c3c;
-    margin-bottom: 20px;
+    margin-bottom: 25px;
     font-weight: 600;
 }
 
 .about-content p {
-    line-height: 1.7;
+    line-height: 1.8;
     color: #555;
-    margin-bottom: 15px;
+    margin-bottom: 20px;
 }
 
 .about-image {
     position: relative;
-    border-radius: 8px;
+    border-radius: 10px;
     overflow: hidden;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
     transition: all 0.3s ease;
 }
 
 .about-image:hover {
-    transform: scale(1.02);
+    transform: scale(1.03);
 }
 
 .featured-image {
@@ -115,54 +115,55 @@
 }
 
 .about-image:hover .featured-image {
-    transform: scale(1.08);
+    transform: scale(1.1);
 }
 
 /* Bog'lanish uchun */
 .contact-cta {
     background: linear-gradient(to right, #e74c3c, #f39c12);
-    padding: 60px 0;
+    padding: 80px 0;
     text-align: center;
     color: white;
 }
 
 .contact-cta h2 {
-    font-size: 2rem;
-    margin-bottom: 20px;
-    text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
 }
 
 .btn {
     display: inline-block;
-    padding: 12px 30px;
+    padding: 15px 40px;
     background: white;
     color: #e74c3c;
-    border-radius: 40px;
+    border-radius: 50px;
     text-decoration: none;
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 1.1rem;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
 }
 
 .btn:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     background: #f8f9fa;
 }
 
 .btn-large {
-    padding: 15px 40px;
-    font-size: 1.1rem;
+    padding: 18px 50px;
+    font-size: 1.2rem;
 }
 
 .profile-img {
-    width: 150px;
-    height: 150px;
+    width: 200px;
+    height: 200px;
     object-fit: contain;
     border-radius: 0;
-    border: 3px solid #007bff;
+    border: 4px solid #007bff;
 }
+
 
 /* Animatsiyalar */
 @keyframes fadeInDown {
@@ -195,107 +196,57 @@
     
     .about-image {
         order: -1;
-        max-width: 100%;
-        margin: 0 auto 30px;
+        max-width: 600px;
+        margin: 0 auto 40px;
     }
     
     .page-header.about-header h1 {
-        font-size: 2.2rem;
-    }
-    
-    .about-content {
-        padding: 25px;
+        font-size: 2.5rem;
     }
 }
 
 @media (max-width: 768px) {
     .page-header.about-header {
-        padding: 60px 0;
+        padding: 80px 0;
     }
     
     .page-header.about-header h1 {
+        font-size: 2rem;
+    }
+    
+    .page-header.about-header p {
+        font-size: 1.1rem;
+    }
+    
+    .contact-cta h2 {
         font-size: 1.8rem;
     }
     
-    .page-header.about-header p {
-        font-size: 1rem;
-    }
-    
-    .contact-cta h2 {
-        font-size: 1.5rem;
-    }
-    
     .about-content {
-        padding: 20px;
-    }
-    
-    .section-title {
-        font-size: 1.4rem;
-    }
-    
-    .highlight-text {
-        font-size: 1rem;
-    }
-    
-    .btn {
-        padding: 10px 25px;
-        font-size: 0.9rem;
+        padding: 30px;
     }
 }
 
+/* Telefon uchun alohida stil */
 @media (max-width: 576px) {
     .page-header.about-header {
-        padding: 40px 0;
-    }
-    
-    .page-header.about-header h1 {
-        font-size: 1.5rem;
-    }
-    
-    .page-header.about-header p {
-        font-size: 0.9rem;
+        padding: 60px 0;
     }
     
     .contact-cta {
-        padding: 40px 0;
-    }
-    
-    .contact-cta h2 {
-        font-size: 1.3rem;
-    }
-    
-    .about-intro {
-        padding: 40px 0;
-    }
-    
-    .section-title {
-        font-size: 1.2rem;
-    }
-    
-    .highlight-text {
-        font-size: 0.9rem;
-    }
-    
-    .about-content p {
-        font-size: 0.85rem;
-    }
-    
-    .btn {
-        padding: 8px 20px;
-        font-size: 0.85rem;
+        padding: 60px 0;
     }
     
     .btn-large {
-        padding: 12px 30px;
-        font-size: 0.95rem;
+        padding: 15px 30px;
+        font-size: 1rem;
     }
     
-    .profile-img {
-        width: 120px;
-        height: 120px;
+    .section-title {
+        font-size: 1.5rem;
     }
     
-    .about-image {
-        margin-bottom: 20px;
+    .highlight-text {
+        font-size: 1.1rem;
     }
 }

@@ -3,12 +3,8 @@
 {% load static %}
 {% block content %}
 
-    <title>14-maktab - O'qituvchilar</title>
-
-
     <!-- O'qituvchilar sahifasi kontenti -->
     <section class="page-header about-header">
-        <link rel="stylesheet" href="{% static 'css/about.css' %}">
         <div class="container">
             <h1>O'qituvchilar</h1>
             <p>Maktabimizning yuqori malakali o'qituvchilari</p>
@@ -27,19 +23,25 @@
             </div>
 
             <div class="teachers-grid">
-                {% for teachers in teacher %}
-                    <div class="teacher-card" data-category="math">
+                {% for teacher in teacher %}
+                    <div class="teacher-card" data-category="{{ teacher.fan|lower|slugify }}">
                         <div class="teacher-image">
-                            <img src="{{ teachers.image.url }}" alt="O'qituvchi rasmi">
+                            <img src="{{ teacher.image.url }}" alt="O'qituvchi rasmi">
                         </div>
                         <div class="teacher-info">
-                            <h3>{{ teachers.ism_familya }}</h3>
-                            <p class="subject">{{ teachers.fan }}</p>
-                            <p class="bio">{{ teachers.yutuqlari }}</p>
+                            <h3>{{ teacher.ism_familya }}</h3>
+                            <p class="subject">{{ teacher.fan }}</p>
+                            <p class="bio">{{ teacher.yutuqlari }}</p>
                             <div class="teacher-social">
-                                <a href="{{ teachers.telegram }}"><i class="fab fa-telegram"></i></a>
-                                <a href="{{ teachers.facebook }}"><i class="fab fa-facebook"></i></a>
-                                <a href="{{ teachers.instagram }}"><i class="fab fa-instagram"></i></a>
+                                {% if teacher.telegram %}
+                                    <a href="{{ teacher.telegram }}"><i class="fab fa-telegram"></i></a>
+                                {% endif %}
+                                {% if teacher.facebook %}
+                                    <a href="{{ teacher.facebook }}"><i class="fab fa-facebook"></i></a>
+                                {% endif %}
+                                {% if teacher.instagram %}
+                                    <a href="{{ teacher.instagram }}"><i class="fab fa-instagram"></i></a>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
@@ -47,6 +49,5 @@
             </div>
         </div>
     </section>
-
 
 {% endblock %}
