@@ -11,6 +11,8 @@ __pycache__/
 
 # Media uploads
 media/
+__pycache__/
+*.pyc
 
 # System files
 .DS_Store
