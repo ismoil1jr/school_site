@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ro'yxatdan o'tish - 14-maktab{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Ro'yxatdan o'tish</h1>
+        <p class="page-subtitle">Maktabimiz a'zosi bo'ling</p>
+    </div>
+</section>
+
+<div class="auth-container">
+    <h2 class="auth-title">Yangi hisob yaratish</h2>
+    
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+        <div class="alert alert-danger mb-20">
+            Iltimos, quyidagi xatolarni to'g'rilang:
+            <ul class="mt-10">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Foydalanuvchi nomi:</label>
+            {{ form.username }}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">Elektron pochta:</label>
+            {{ form.email }}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.full_name.id_for_label }}">To'liq ismingiz:</label>
+            {{ form.full_name }}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.password1.id_for_label }}">Parol:</label>
+            {{ form.password1 }}
+            <small class="text-muted">Kamida 8 ta belgi, raqam va harflardan iborat bo'lsin</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.password2.id_for_label }}">Parolni takrorlang:</label>
+            {{ form.password2 }}
+        </div>
+        
+        <button type="submit" class="btn btn-block">Ro'yxatdan o'tish</button>
+        
+        <div class="text-center mt-20">
+            <p>Allaqachon hisobingiz bormi? <a href="{% url 'login' %}">Tizimga kiring</a></p>
+        </div>
+    </form>
+</div>
+
+<style>
+.auth-form .text-muted {
+    display: block;
+    margin-top: 5px;
+    color: var(--gray);
+    font-size: 0.85rem;
+}
+
+.auth-form ul {
+    padding-left: 20px;
+}
+
+.auth-form ul li {
+    margin-bottom: 5px;
+}
+</style>
+{% endblock %}

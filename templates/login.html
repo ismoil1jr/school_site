@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tizimga kirish - 14-maktab{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Tizimga kirish</h1>
+        <p class="page-subtitle">Hisobingizga kiring</p>
+    </div>
+</section>
+
+<div class="auth-container">
+    <h2 class="auth-title">Kirish</h2>
+    
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+        <div class="alert alert-danger mb-20">
+            Foydalanuvchi nomi yoki parol noto'g'ri
+        </div>
+        {% endif %}
+        
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Foydalanuvchi nomi:</label>
+            {{ form.username }}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.password.id_for_label }}">Parol:</label>
+            {{ form.password }}
+        </div>
+        
+        <button type="submit" class="btn btn-block">Kirish</button>
+        
+        <div class="text-center mt-20">
+            <p>Hisobingiz yo'qmi? <a href="{% url 'register' %}">Ro'yxatdan o'ting</a></p>
+            <p class="mt-10"><a href="https://t.me/erknvv_712">Parolni unutdingizmi?</a></p>
+        </div>
+    </form>
+</div>
+{% endblock %}
