@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-m&-@p=gx@hbk^8vmribsp-if3t!hq58g4m74mv3%l-b_71ajk$
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['maktab14test.pythonanywhere.com']
+ALLOWED_HOSTS = ['maktab14test.pythonanywhere.com','127.0.0.1']
 
 
 # Application definition
@@ -95,7 +95,7 @@ DEFAULT_FROM_EMAIL = 'your.maktab@gmail.com'
 CONTACT_EMAIL = 'maktab.contact@gmail.com'  # Asosiy kontakt email
 ADMIN_EMAIL = 'director@14maktab.uz'  # Direktor emaili
 # Telegram sozlamalari
-TELEGRAM_BOT_TOKEN = '8030757402:AAHTNAO_2e-rFtmYPKgNSkfnG8-sBjB2zd8'  # BotFatherdan olingan token
+TELEGRAM_BOT_TOKEN = '8507518991:AAHMsAr4XS_rmk4iqPinGsCkk1YQwSgvY7c'  # BotFatherdan olingan token
 TELEGRAM_CHAT_ID = '5690099705'      # Sizning shaxsiy chat ID yoki guruh ID
 
 # Password validation
