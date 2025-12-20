@@ -1,83 +1,42 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Ro'yxatdan o'tish - 14-maktab{% endblock %}
+{% block title %}Yangiliklar - 14-maktab{% endblock %}
 
 {% block content %}
-<section class="page-header">
+<section class="page-hero">
     <div class="container">
-        <h1 class="page-title">Ro'yxatdan o'tish</h1>
-        <p class="page-subtitle">Maktabimiz a'zosi bo'ling</p>
+        <h1>Yangiliklar</h1>
+        <p>Maktabimizdagi so'nggi yangiliklar va tadbirlar</p>
     </div>
 </section>
 
-<div class="auth-container">
-    <h2 class="auth-title">Yangi hisob yaratish</h2>
-    
-    <form method="post" class="auth-form">
-        {% csrf_token %}
-        
-        {% if form.errors %}
-        <div class="alert alert-danger mb-20">
-            Iltimos, quyidagi xatolarni to'g'rilang:
-            <ul class="mt-10">
-                {% for field in form %}
-                    {% for error in field.errors %}
-                        <li>{{ error }}</li>
-                    {% endfor %}
-                {% endfor %}
-            </ul>
+<section class="section">
+    <div class="container">
+        <div class="grid grid-3">
+            {% for item in news %}
+            <article class="card">
+                <div class="card-image">
+                    <img src="{{ item.image.url }}" alt="{{ item.title }}">
+                    <span class="card-tag">{{ item.tag }}</span>
+                </div>
+                <div class="card-content">
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.text|truncatechars:120 }}</p>
+                    <div class="card-footer">
+                        <span class="date"><i class="far fa-calendar"></i> {{ item.created_at|date:"d.m.Y" }}</span>
+                        <a href="{% url 'news_detail' item.id %}" class="link">Batafsil</a>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-newspaper"></i>
+                <h3>Yangiliklar yo'q</h3>
+                <p>Tez orada yangiliklar qo'shiladi</p>
+            </div>
+            {% endfor %}
         </div>
-        {% endif %}
-        
-        <div class="form-group">
-            <label for="{{ form.username.id_for_label }}">Foydalanuvchi nomi:</label>
-            {{ form.username }}
-        </div>
-        
-        <div class="form-group">
-            <label for="{{ form.email.id_for_label }}">Elektron pochta:</label>
-            {{ form.email }}
-        </div>
-        
-        <div class="form-group">
-            <label for="{{ form.full_name.id_for_label }}">To'liq ismingiz:</label>
-            {{ form.full_name }}
-        </div>
-        
-        <div class="form-group">
-            <label for="{{ form.password1.id_for_label }}">Parol:</label>
-            {{ form.password1 }}
-            <small class="text-muted">Kamida 8 ta belgi, raqam va harflardan iborat bo'lsin</small>
-        </div>
-        
-        <div class="form-group">
-            <label for="{{ form.password2.id_for_label }}">Parolni takrorlang:</label>
-            {{ form.password2 }}
-        </div>
-        
-        <button type="submit" class="btn btn-block">Ro'yxatdan o'tish</button>
-        
-        <div class="text-center mt-20">
-            <p>Allaqachon hisobingiz bormi? <a href="{% url 'login' %}">Tizimga kiring</a></p>
-        </div>
-    </form>
-</div>
-
-<style>
-.auth-form .text-muted {
-    display: block;
-    margin-top: 5px;
-    color: var(--gray);
-    font-size: 0.85rem;
-}
-
-.auth-form ul {
-    padding-left: 20px;
-}
-
-.auth-form ul li {
-    margin-bottom: 5px;
-}
-</style>
+    </div>
+</section>
 {% endblock %}

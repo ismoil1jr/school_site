@@ -8,6 +8,7 @@
     <title>14-maktab - Bosh sahifa</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="shortcut icon" href="{% static 'images/photo_2025-04-30_22-29-56.jpg' %}" type="image/x-icon">
 </head>
 <body>
     <!-- Header qismi -->
@@ -21,9 +22,9 @@
                 <ul>
                     <li><a href="{% url 'home' %}">Bosh sahifa</a></li>
                     <li><a href="{% url 'news' %}">Yangiliklar</a></li>
-                    <li><a href="{% url 'teacher' %}">O'qituvchilar</a></li>
+                    <li><a href="{% url 'teachers' %}">O'qituvchilar</a></li>
                     <li><a href="{% url 'students' %}">A'lochi o'quvchilar</a></li>
-                    <li><a href="{% url 'contact' %}">Bog'lanish</a></li>
+                    <li><a href="{% url 'contact_submit' %}">Bog'lanish</a></li>
                     <li><a href="{% url 'about' %}">Maktab haqida</a></li>
                 </ul>
             </nav>
@@ -31,9 +32,9 @@
                 <ul>
                     <li><a href="{% url 'home' %}">Bosh sahifa</a></li>
                     <li><a href="{% url 'news' %}">Yangiliklar</a></li>
-                    <li><a href="{% url 'teacher' %}">O'qituvchilar</a></li>
+                    <li><a href="{% url 'teachers' %}">O'qituvchilar</a></li>
                     <li><a href="{% url 'students' %}">A'lochi o'quvchilar</a></li>
-                    <li><a href="{% url 'contact' %}">Bog'lanish</a></li>
+                    <li><a href="{% url 'contact_submit' %}">Bog'lanish</a></li>
                     <li><a href="{% url 'about' %}">Maktab haqida</a></li>
                 </ul>
             </nav>
@@ -57,10 +58,10 @@
                     <ul>
                         <li><a href="{% url 'home' %}">Bosh sahifa</a></li>
                         <li><a href="{% url 'news' %}">Yangiliklar</a></li>
-                        <li><a href="{% url 'teacher' %}">O'qituvchilar</a></li>
+                        <li><a href="{% url 'teachers' %}">O'qituvchilar</a></li>
                         <li><a href="{% url 'students' %}">A'lochi o'quvchilar</a></li>
                         <li><a href="{% url 'about' %}">Maktab haqida</a></li>
-                        <li><a href="{% url 'contact' %}">Bog'lanish</a></li>
+                        <li><a href="{% url 'contact_submit' %}">Bog'lanish</a></li>
                     </ul>
                 </div>
                 <div class="footer-section contact">

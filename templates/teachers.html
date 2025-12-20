@@ -1,0 +1,395 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1>Bizning O'qituvchilar</h1>
+        <p>Yuqori malakali va tajribali o'qituvchilar jamoasi</p>
+    </div>
+</section>
+
+<!-- Teachers Filter -->
+<section class="teachers-filter">
+    <div class="container">
+        <div class="filter-buttons">
+            <button class="filter-btn {% if current_category == 'all' %}active{% endif %}" 
+                    data-filter="all">
+                <i class="fas fa-users"></i> Hammasi
+            </button>
+            
+            {% for category in categories %}
+            <button class="filter-btn {% if current_category == category.slug %}active{% endif %}" 
+                    data-filter="{{ category.slug }}">
+                <i class="fas fa-filter"></i> {{ category.name }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Teachers Grid -->
+<section class="teachers-section">
+    <div class="container">
+        <div class="teachers-grid">
+            {% for teacher in teachers %}
+            <div class="teacher-card" data-category="{{ teacher.category.slug|default:'other' }}">
+                <div class="teacher-image">
+                    <img src="{{ teacher.image.url|default:'/static/images/default-teacher.png' }}" 
+                         alt="{{ teacher.ism_familya }}" loading="lazy">
+                    <div class="teacher-category">{{ teacher.category.name|default:"O'qituvchi" }}</div>
+                </div>
+                
+                <div class="teacher-info">
+                    <h3>{{ teacher.ism_familya }}</h3>
+                    <p class="teacher-subject">
+                        <i class="fas fa-book"></i> {{ teacher.fan }}
+                    </p>
+                    
+                    <div class="teacher-achievements">
+                        <p>{{ teacher.yutuqlari|truncatechars:100 }}</p>
+                    </div>
+                    
+                    <div class="teacher-social-links">
+                        {% if teacher.telegram %}
+                        <a href="{{ teacher.telegram }}" target="_blank" class="social-link telegram" 
+                           title="Telegram" aria-label="Telegram">
+                            <i class="fab fa-telegram"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% if teacher.facebook %}
+                        <a href="{{ teacher.facebook }}" target="_blank" class="social-link facebook" 
+                           title="Facebook" aria-label="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% if teacher.instagram %}
+                        <a href="{{ teacher.instagram }}" target="_blank" class="social-link instagram" 
+                           title="Instagram" aria-label="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-teachers">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <h3>O'qituvchilar topilmadi</h3>
+                <p>Iltimos, boshqa kategoriyani tanlang</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<style>
+/* Page Header */
+.page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 80px 0;
+    text-align: center;
+    margin-top: 70px;
+}
+
+.page-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+}
+
+.page-header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Filter Section */
+.teachers-filter {
+    padding: 40px 0;
+    background: #f8f9fa;
+    position: sticky;
+    top: 70px;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.filter-btn {
+    padding: 12px 25px;
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 25px;
+    font-weight: 600;
+    color: #666;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-btn:hover {
+    border-color: #667eea;
+    color: #667eea;
+    transform: translateY(-2px);
+}
+
+.filter-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+/* Teachers Section */
+.teachers-section {
+    padding: 60px 0;
+    background: white;
+}
+
+.teachers-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+}
+
+.teacher-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.teacher-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+}
+
+.teacher-image {
+    position: relative;
+    height: 250px;
+    overflow: hidden;
+}
+
+.teacher-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.teacher-card:hover .teacher-image img {
+    transform: scale(1.05);
+}
+
+.teacher-category {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 10px 20px;
+    font-weight: 600;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.teacher-info {
+    padding: 25px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.teacher-info h3 {
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.teacher-subject {
+    color: #667eea;
+    font-weight: 600;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.teacher-achievements {
+    flex-grow: 1;
+    margin-bottom: 20px;
+}
+
+.teacher-achievements p {
+    color: #666;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.teacher-social-links {
+    display: flex;
+    gap: 15px;
+    margin-top: auto;
+}
+
+.social-link {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.social-link:hover {
+    transform: translateY(-3px) scale(1.1);
+}
+
+.social-link.telegram {
+    background: #0088cc;
+}
+
+.social-link.facebook {
+    background: #3b5998;
+}
+
+.social-link.instagram {
+    background: linear-gradient(45deg, #405DE6, #833AB4, #C13584, #E1306C, #FD1D1D);
+}
+
+/* No Teachers State */
+.no-teachers {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+}
+
+.no-teachers i {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    color: #ddd;
+}
+
+.no-teachers h3 {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+    color: #666;
+}
+
+.no-teachers p {
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* Responsive Design */
+@media (min-width: 768px) {
+    .teachers-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .filter-buttons {
+        justify-content: flex-start;
+    }
+}
+
+@media (min-width: 992px) {
+    .teachers-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .page-header h1 {
+        font-size: 3rem;
+    }
+}
+
+@media (min-width: 1200px) {
+    .teachers-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+</style>
+
+<script>
+// Teachers Filter JavaScript
+document.addEventListener('DOMContentLoaded', function() {
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const teacherCards = document.querySelectorAll('.teacher-card');
+    const currentCategory = '{{ current_category }}';
+    
+    // Initial filter based on URL parameter
+    if (currentCategory !== 'all') {
+        filterTeachers(currentCategory);
+    }
+    
+    // Filter button click events
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const filter = this.getAttribute('data-filter');
+            
+            // Update URL without page reload
+            const url = new URL(window.location);
+            url.searchParams.set('category', filter);
+            window.history.pushState({}, '', url);
+            
+            // Update active button
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Filter teachers
+            filterTeachers(filter);
+        });
+    });
+    
+    // Filter function
+    function filterTeachers(filter) {
+        teacherCards.forEach(card => {
+            const category = card.getAttribute('data-category');
+            
+            if (filter === 'all' || category === filter) {
+                card.style.display = 'flex';
+                
+                // Add animation
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                    card.style.transition = 'all 0.3s ease';
+                }, 50);
+            } else {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'all 0.3s ease';
+                
+                setTimeout(() => {
+                    card.style.display = 'none';
+                }, 300);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

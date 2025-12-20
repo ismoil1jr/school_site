@@ -2,100 +2,1010 @@
 {% load static %}
 
 {% block content %}
-<div class="container news-detail">
-    <article>
-        <div class="news-header">
-            <h1>{{ news_item.title }}</h1>
-            <div class="meta-info">
-                <span class="tag">{{ news_item.tag }}</span>
-                <span class="date">{{ news_item.created_at|date:"d.m.Y H:i" }}</span>
-            </div>
+<div class="news-detail-page">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb-nav">
+        <div class="container">
+            <a href="{% url 'home' %}">Bosh sahifa</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="{% url 'news' %}">Yangiliklar</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>{{ news.title|truncatechars:40 }}</span>
         </div>
-        
-        <!-- Slider qismi -->
-        <div class="detail-media">
-            {% if news_item.images.count > 1 %}
-            <div class="detail-slider">
-                {% for image in news_item.images.all %}
-                <div class="detail-slide {% if forloop.first %}active{% endif %}">
-                    <img src="{{ image.image.url }}" alt="{{ image.caption|default:news_item.title }}" class="detail-image">
-                    {% if image.caption %}
-                    <p class="image-caption">{{ image.caption }}</p>
-                    {% endif %}
-                </div>
-                {% endfor %}
-                
-                <button class="slider-nav prev">❮</button>
-                <button class="slider-nav next">❯</button>
-                
-                <div class="slider-dots">
-                    {% for image in news_item.images.all %}
-                    <span class="dot {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}"></span>
-                    {% endfor %}
+    </nav>
+
+    <!-- Main News Content -->
+    <section class="news-detail-main">
+        <div class="container">
+            <div class="news-header">
+                <span class="news-tag">{{ news.get_tag_display }}</span>
+                <h1>{{ news.title }}</h1>
+                <div class="news-meta">
+                    <span class="date">
+                        <i class="far fa-calendar"></i>
+                        {{ news.created_at|date:"d.m.Y H:i" }}
+                    </span>
+                    <span class="views">
+                        <i class="far fa-eye"></i>
+                        {{ news.views }} ko'rish
+                    </span>
                 </div>
             </div>
-            {% else %}
-            <div class="single-image">
-                <img src="{{ news_item.image.url }}" alt="{{ news_item.title }}" class="detail-image">
-            </div>
-            {% endif %}
-        </div>
-        
-        <!-- Matn kontenti -->
-        <div class="news-body">
-            {{ news_item.text|linebreaks }}
-        </div>
-        
-        <!-- Qo'shimcha funksiyalar -->
-        <div class="news-footer">
-            <div class="social-share">
-                <span>Ulashish:</span>
-                <a href="#" class="social-icon telegram"><i class="fab fa-telegram"></i></a>
-                <a href="#" class="social-icon facebook"><i class="fab fa-facebook"></i></a>
-                <a href="#" class="social-icon twitter"><i class="fab fa-twitter"></i></a>
-            </div>
-            <a href="{% url 'news' %}" class="back-link">← Barcha yangiliklar</a>
-        </div>
-    </article>
-</div>
 
-
-<!-- Yangiliklar qismi -->
-<section class="news-section">
-    <div class="container">
-        <h2 class="section-title">Yangiliklar</h2>
-        <div class="news-grid">
-            {% for new in news %}
-            <div class="news-card">
-                <!-- Asosiy rasm va slider -->
-                <div class="news-image-container">
-                    <!-- Asosiy rasm (News modelidagi image) -->
-                    <img src="{{ new.image.url }}" alt="{{ new.title }}" class="main-image">
-                    
-                    <!-- Qo'shimcha rasmlar uchun slider (agar mavjud bo'lsa) -->
-                    {% if new.image.all %}
-                    <div class="news-slider">
-                        {% for image in new.image.all %}
-                        <div class="slider-image {% if forloop.first %}active{% endif %}">
-                            <img src="{{ image.image.url }}" alt="{{ image.caption|default:new.title }}">
+            <!-- Main Image with Thumbnails -->
+            <div class="news-gallery-section">
+                <div class="gallery-main">
+                    <!-- Asosiy rasm va carousel -->
+                    <div class="main-carousel">
+                        <!-- Asosiy rasm -->
+                        <div class="carousel-slide active" data-index="0">
+                            <img src="{{ news.main_image.url }}" 
+                                 alt="{{ news.title }}" 
+                                 class="main-news-image"
+                                 loading="eager">
+                            {% if news.main_image.caption %}
+                            <div class="image-caption">{{ news.main_image.caption }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Qo'shimcha rasmlar -->
+                        {% for image in additional_images %}
+                        <div class="carousel-slide" data-index="{{ forloop.counter }}">
+                            <img src="{{ image.image.url }}" 
+                                 alt="{{ image.caption|default:news.title }}" 
+                                 class="additional-news-image"
+                                 loading="lazy">
+                            {% if image.caption %}
+                            <div class="image-caption">{{ image.caption }}</div>
+                            {% endif %}
                         </div>
                         {% endfor %}
                         
-                        <button class="slider-nav prev">←</button>
-                        <button class="slider-nav next">→</button>
+                        <!-- Navigation arrows -->
+                        {% if additional_images|length > 0 %}
+                        <button class="carousel-prev" aria-label="Oldingi rasm">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="carousel-next" aria-label="Keyingi rasm">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        {% endif %}
+                        
+                        <!-- Indicators -->
+                        <div class="carousel-indicators">
+                            <div class="indicator active" data-index="0"></div>
+                            {% for image in additional_images %}
+                            <div class="indicator" data-index="{{ forloop.counter }}"></div>
+                            {% endfor %}
+                        </div>
                     </div>
-                    {% endif %}
+                    
+                    <!-- Thumbnails (Desktop uchun) -->
+                    <div class="gallery-thumbnails desktop-only">
+                        <div class="thumbnail-item active" data-index="0">
+                            <img src="{{ news.main_image.url }}" 
+                                 alt="{{ news.title }}"
+                                 loading="lazy">
+                        </div>
+                        {% for image in additional_images %}
+                        <div class="thumbnail-item" data-index="{{ forloop.counter }}">
+                            <img src="{{ image.image.url }}" 
+                                 alt="{{ image.caption|default:news.title }}"
+                                 loading="lazy">
+                        </div>
+                        {% endfor %}
+                    </div>
                 </div>
                 
-                <div class="news-content">
-                    <span class="news-tag">{{ new.tag }}</span>
-                    <h3>{{ new.title }}</h3>
-                    <p>{{ new.text|truncatechars:30 }}</p>
-                    <a href="{% url 'news_detail' new.id %}" class="read-more">Batafsil o'qish</a>
+                <!-- Mobile thumbnails -->
+                <div class="mobile-thumbnails mobile-only">
+                    <div class="thumbnail-scroll">
+                        <div class="thumbnail-item active" data-index="0">
+                            <img src="{{ news.main_image.url }}" 
+                                 alt="{{ news.title }}"
+                                 loading="lazy">
+                        </div>
+                        {% for image in additional_images %}
+                        <div class="thumbnail-item" data-index="{{ forloop.counter }}">
+                            <img src="{{ image.image.url }}" 
+                                 alt="{{ image.caption|default:news.title }}"
+                                 loading="lazy">
+                        </div>
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
-            {% endfor %}
+
+            <!-- News Text Content -->
+            <div class="news-content">
+                {{ news.text|safe }}
+            </div>
+
+            <!-- Tags and Share -->
+            <div class="news-footer">
+                <div class="news-tags">
+                    <strong>Teg:</strong>
+                    <span class="tag-badge">{{ news.get_tag_display }}</span>
+                </div>
+                
+                <div class="share-buttons">
+                    <span>Ulashish:</span>
+                    <button class="share-btn whatsapp" data-url="{{ request.build_absolute_uri }}">
+                        <i class="fab fa-whatsapp"></i>
+                    </button>
+                    <button class="share-btn telegram" data-url="{{ request.build_absolute_uri }}">
+                        <i class="fab fa-telegram"></i>
+                    </button>
+                    <button class="share-btn facebook" data-url="{{ request.build_absolute_uri }}">
+                        <i class="fab fa-facebook"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="news-navigation">
+                {% if previous_news %}
+                <a href="{% url 'news_detail' previous_news.id %}" class="nav-link prev-link">
+                    <i class="fas fa-arrow-left"></i>
+                    <div class="nav-content">
+                        <span>Oldingi yangilik</span>
+                        <strong>{{ previous_news.title|truncatechars:50 }}</strong>
+                    </div>
+                </a>
+                {% endif %}
+                
+                <a href="{% url 'news' %}" class="all-news-link">
+                    <i class="fas fa-newspaper"></i>
+                    Barcha yangiliklar
+                </a>
+                
+                {% if next_news %}
+                <a href="{% url 'news_detail' next_news.id %}" class="nav-link next-link">
+                    <div class="nav-content">
+                        <span>Keyingi yangilik</span>
+                        <strong>{{ next_news.title|truncatechars:50 }}</strong>
+                    </div>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                {% endif %}
+            </div>
         </div>
-    </div>
-</section>
+    </section>
+
+    <!-- Related News -->
+    {% if related_news %}
+    <section class="related-news">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-link"></i>
+                O'xshash yangiliklar
+            </h2>
+            <div class="related-grid">
+                {% for related in related_news %}
+                <a href="{% url 'news_detail' related.id %}" class="related-card">
+                    <div class="related-image">
+                        <img src="{{ related.main_image.url }}" 
+                             alt="{{ related.title }}"
+                             loading="lazy">
+                        <span class="tag-badge">{{ related.get_tag_display }}</span>
+                    </div>
+                    <div class="related-content">
+                        <h3>{{ related.title|truncatechars:70 }}</h3>
+                        <div class="meta">
+                            <span>{{ related.created_at|date:"d.m.Y" }}</span>
+                            <span>{{ related.views }} ko'rish</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+<style>
+/* Base Styles */
+.news-detail-page {
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Breadcrumb */
+.breadcrumb-nav {
+    background: white;
+    padding: 15px 0;
+    margin-top: 70px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.breadcrumb-nav .container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+}
+
+.breadcrumb-nav a {
+    color: #667eea;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.breadcrumb-nav a:hover {
+    color: #764ba2;
+}
+
+.breadcrumb-nav i {
+    color: #999;
+    font-size: 0.8rem;
+}
+
+.breadcrumb-nav span {
+    color: #666;
+    font-weight: 500;
+}
+
+/* News Header */
+.news-detail-main {
+    padding: 40px 0 60px;
+}
+
+.news-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.news-tag {
+    display: inline-block;
+    padding: 8px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.news-header h1 {
+    font-size: 2.2rem;
+    color: #333;
+    line-height: 1.3;
+    margin-bottom: 20px;
+}
+
+.news-meta {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.news-meta span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Gallery Section */
+.news-gallery-section {
+    margin-bottom: 40px;
+}
+
+.gallery-main {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+@media (min-width: 992px) {
+    .gallery-main {
+        grid-template-columns: 1fr 120px;
+    }
+}
+
+/* Main Carousel */
+.main-carousel {
+    position: relative;
+    border-radius: 15px;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    height: 500px;
+}
+
+.carousel-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.carousel-slide.active {
+    opacity: 1;
+    position: relative;
+}
+
+.carousel-slide img {
+    width: 100%;
+    height: 85%;
+    object-fit: cover;
+    display: block;
+}
+
+.image-caption {
+    height: 15%;
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+/* Navigation Arrows */
+.carousel-prev,
+.carousel-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 50px;
+    height: 50px;
+    background: rgba(255,255,255,0.9);
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    color: #333;
+    transition: all 0.3s;
+    z-index: 10;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.carousel-prev:hover,
+.carousel-next:hover {
+    background: #667eea;
+    color: white;
+}
+
+.carousel-prev {
+    left: 20px;
+}
+
+.carousel-next {
+    right: 20px;
+}
+
+/* Indicators */
+.carousel-indicators {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    z-index: 10;
+}
+
+.indicator {
+    width: 12px;
+    height: 12px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.indicator.active {
+    background: white;
+    transform: scale(1.2);
+}
+
+.indicator:hover {
+    background: white;
+}
+
+/* Thumbnails */
+.gallery-thumbnails {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.thumbnail-item {
+    height: 80px;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+}
+
+.thumbnail-item:hover,
+.thumbnail-item.active {
+    opacity: 1;
+    border-color: #667eea;
+}
+
+.thumbnail-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Mobile Thumbnails */
+.mobile-thumbnails {
+    margin-top: 20px;
+}
+
+.thumbnail-scroll {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scrollbar-width: thin;
+}
+
+.thumbnail-scroll::-webkit-scrollbar {
+    height: 6px;
+}
+
+.thumbnail-scroll::-webkit-scrollbar-thumb {
+    background: #667eea;
+    border-radius: 3px;
+}
+
+.mobile-thumbnails .thumbnail-item {
+    flex: 0 0 auto;
+    width: 70px;
+    height: 70px;
+}
+
+/* News Content */
+.news-content {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    margin: 40px 0;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #333;
+}
+
+.news-content h2,
+.news-content h3 {
+    color: #667eea;
+    margin: 25px 0 15px;
+}
+
+.news-content p {
+    margin-bottom: 20px;
+}
+
+.news-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+/* News Footer */
+.news-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px;
+    background: white;
+    border-radius: 15px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.news-tags {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.tag-badge {
+    padding: 8px 20px;
+    background: #f0f4ff;
+    color: #667eea;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.share-buttons {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.share-buttons span {
+    color: #666;
+    font-weight: 500;
+}
+
+.share-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.share-btn:hover {
+    transform: translateY(-3px);
+}
+
+.share-btn.whatsapp {
+    background: #25D366;
+}
+
+.share-btn.telegram {
+    background: #0088cc;
+}
+
+.share-btn.facebook {
+    background: #3b5998;
+}
+
+/* Navigation */
+.news-navigation {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 20px;
+    align-items: center;
+    padding: 30px;
+    background: white;
+    border-radius: 15px;
+    margin-bottom: 60px;
+}
+
+@media (max-width: 768px) {
+    .news-navigation {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    text-decoration: none;
+    color: #333;
+    border-radius: 10px;
+    transition: all 0.3s;
+    background: #f8f9fa;
+}
+
+.nav-link:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.prev-link {
+    justify-content: flex-start;
+}
+
+.next-link {
+    justify-content: flex-end;
+}
+
+.nav-content {
+    flex: 1;
+}
+
+.nav-content span {
+    display: block;
+    font-size: 0.9rem;
+    opacity: 0.7;
+    margin-bottom: 5px;
+}
+
+.nav-content strong {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.all-news-link {
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 25px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+}
+
+.all-news-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(102,126,234,0.3);
+}
+
+/* Related News */
+.related-news {
+    padding: 60px 0;
+    background: white;
+}
+
+.section-title {
+    font-size: 1.8rem;
+    color: #333;
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title i {
+    color: #667eea;
+}
+
+.related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 25px;
+}
+
+.related-card {
+    text-decoration: none;
+    color: inherit;
+    background: #f8f9fa;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s;
+    display: block;
+}
+
+.related-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.related-image {
+    height: 180px;
+    position: relative;
+    overflow: hidden;
+}
+
+.related-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+}
+
+.related-card:hover .related-image img {
+    transform: scale(1.05);
+}
+
+.related-image .tag-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(255,255,255,0.9);
+}
+
+.related-content {
+    padding: 20px;
+}
+
+.related-content h3 {
+    font-size: 1.1rem;
+    color: #333;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.related-content .meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #888;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .breadcrumb-nav {
+        margin-top: 60px;
+    }
+    
+    .news-header h1 {
+        font-size: 1.6rem;
+    }
+    
+    .news-meta {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .main-carousel {
+        height: 350px;
+    }
+    
+    .carousel-prev,
+    .carousel-next {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+    
+    .news-content {
+        padding: 25px;
+        font-size: 1rem;
+    }
+    
+    .news-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .related-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .news-header h1 {
+        font-size: 1.4rem;
+    }
+    
+    .main-carousel {
+        height: 300px;
+    }
+    
+    .carousel-prev,
+    .carousel-next {
+        width: 35px;
+        height: 35px;
+    }
+    
+    .image-caption {
+        font-size: 0.85rem;
+        padding: 10px;
+    }
+    
+    .news-content {
+        padding: 20px;
+    }
+}
+
+/* Utility Classes */
+.desktop-only {
+    display: none;
+}
+
+.mobile-only {
+    display: block;
+}
+
+@media (min-width: 992px) {
+    .desktop-only {
+        display: block;
+    }
+    .mobile-only {
+        display: none;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Carousel functionality
+    const slides = document.querySelectorAll('.carousel-slide');
+    const indicators = document.querySelectorAll('.indicator');
+    const thumbnails = document.querySelectorAll('.thumbnail-item');
+    const prevBtn = document.querySelector('.carousel-prev');
+    const nextBtn = document.querySelector('.carousel-next');
+    
+    let currentIndex = 0;
+    let autoSlideInterval;
+    const slideDuration = 5000; // 5 seconds
+    
+    // Show slide by index
+    function showSlide(index) {
+        // Hide all slides
+        slides.forEach(slide => {
+            slide.classList.remove('active');
+            slide.style.opacity = '0';
+        });
+        
+        // Remove active class from all indicators and thumbnails
+        indicators.forEach(ind => ind.classList.remove('active'));
+        thumbnails.forEach(thumb => thumb.classList.remove('active'));
+        
+        // Show current slide
+        slides[index].classList.add('active');
+        slides[index].style.opacity = '1';
+        
+        // Activate current indicator and thumbnail
+        if (indicators[index]) indicators[index].classList.add('active');
+        if (thumbnails[index]) thumbnails[index].classList.add('active');
+        
+        currentIndex = index;
+    }
+    
+    // Next slide
+    function nextSlide() {
+        let nextIndex = currentIndex + 1;
+        if (nextIndex >= slides.length) {
+            nextIndex = 0;
+        }
+        showSlide(nextIndex);
+    }
+    
+    // Previous slide
+    function prevSlide() {
+        let prevIndex = currentIndex - 1;
+        if (prevIndex < 0) {
+            prevIndex = slides.length - 1;
+        }
+        showSlide(prevIndex);
+    }
+    
+    // Auto slide
+    function startAutoSlide() {
+        autoSlideInterval = setInterval(nextSlide, slideDuration);
+    }
+    
+    function stopAutoSlide() {
+        clearInterval(autoSlideInterval);
+    }
+    
+    // Event listeners
+    if (prevBtn) {
+        prevBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            prevSlide();
+            stopAutoSlide();
+            startAutoSlide();
+        });
+    }
+    
+    if (nextBtn) {
+        nextBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            nextSlide();
+            stopAutoSlide();
+            startAutoSlide();
+        });
+    }
+    
+    // Indicators click
+    indicators.forEach(indicator => {
+        indicator.addEventListener('click', function() {
+            const index = parseInt(this.getAttribute('data-index'));
+            showSlide(index);
+            stopAutoSlide();
+            startAutoSlide();
+        });
+    });
+    
+    // Thumbnails click
+    thumbnails.forEach(thumbnail => {
+        thumbnail.addEventListener('click', function() {
+            const index = parseInt(this.getAttribute('data-index'));
+            showSlide(index);
+            stopAutoSlide();
+            startAutoSlide();
+        });
+    });
+    
+    // Touch swipe for mobile
+    let touchStartX = 0;
+    let touchEndX = 0;
+    
+    const carousel = document.querySelector('.main-carousel');
+    
+    if (carousel) {
+        carousel.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+        
+        carousel.addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+    }
+    
+    function handleSwipe() {
+        const swipeThreshold = 50;
+        const diff = touchStartX - touchEndX;
+        
+        if (Math.abs(diff) > swipeThreshold) {
+            if (diff > 0) {
+                // Swipe left - next
+                nextSlide();
+            } else {
+                // Swipe right - previous
+                prevSlide();
+            }
+            stopAutoSlide();
+            startAutoSlide();
+        }
+    }
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft') {
+            prevSlide();
+            stopAutoSlide();
+            startAutoSlide();
+        } else if (e.key === 'ArrowRight') {
+            nextSlide();
+            stopAutoSlide();
+            startAutoSlide();
+        }
+    });
+    
+    // Pause auto slide on hover
+    carousel.addEventListener('mouseenter', stopAutoSlide);
+    carousel.addEventListener('mouseleave', startAutoSlide);
+    
+    // Start auto slide
+    startAutoSlide();
+    
+    // Share functionality
+    document.querySelectorAll('.share-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const url = this.getAttribute('data-url');
+            const title = document.title;
+            const platform = this.classList[1]; // whatsapp, telegram, facebook
+            
+            let shareUrl = '';
+            
+            switch(platform) {
+                case 'whatsapp':
+                    shareUrl = `https://wa.me/?text=${encodeURIComponent(title + ' ' + url)}`;
+                    break;
+                case 'telegram':
+                    shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`;
+                    break;
+                case 'facebook':
+                    shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+                    break;
+            }
+            
+            if (shareUrl) {
+                window.open(shareUrl, '_blank', 'width=600,height=400');
+            }
+        });
+    });
+});
+</script>
 {% endblock %}
