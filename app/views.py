@@ -33,22 +33,40 @@ from datetime import datetime
 # views.py
 
 from django.shortcuts import render, get_object_or_404
-from .models import News, NewsImage
+from .models import News, NewsImage,Tag
 from django.core.paginator import Paginator
 
 def news_list(request):
-    news_list = News.objects.filter(is_active=True).order_by('-created_at')
-    
-    # Pagination
-    paginator = Paginator(news_list, 10)  # 10 ta yangilik har bir sahifada
+    tag_slug = request.GET.get('tag', 'all')
+    sort = request.GET.get('sort', 'newest')
+
+    news_qs = News.objects.filter(is_active=True)
+
+    if tag_slug != 'all':
+        news_qs = news_qs.filter(tags__slug=tag_slug)
+
+    if sort == 'popular':
+        news_qs = news_qs.order_by('-views')
+    elif sort == 'oldest':
+        news_qs = news_qs.order_by('created_at')
+    else:
+        news_qs = news_qs.order_by('-created_at')
+
+    paginator = Paginator(news_qs, 9)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
-    
+
     context = {
         'news': page_obj,
         'page_obj': page_obj,
+        'all_tags': Tag.objects.filter(is_active=True),
+        'current_tag': tag_slug,
+        'current_sort': sort,
+        'is_paginated': paginator.num_pages > 1,
     }
     return render(request, 'news.html', context)
+
+
 # ========== TELEGRAM FUNKSIYASI ==========
 
 def send_to_telegram(message):
@@ -280,14 +298,15 @@ def home(request):
 
 def news_view(request):
     """Yangiliklar sahifasi"""
-    category_filter = request.GET.get('category', 'all')
+    tag_filter = request.GET.get('tag', 'all')
     sort_by = request.GET.get('sort', 'newest')
     
-    # Filter qilish
+    # Barcha yangiliklar
     news_list = News.objects.all()
     
-    if category_filter != 'all':
-        news_list = news_list.filter(tag=category_filter)
+    # Tag bo'yicha filter
+    if tag_filter != 'all':
+        news_list = news_list.filter(tags__slug=tag_filter)
     
     # Sort qilish
     if sort_by == 'newest':
@@ -295,7 +314,10 @@ def news_view(request):
     elif sort_by == 'oldest':
         news_list = news_list.order_by('created_at')
     elif sort_by == 'popular':
-        news_list = news_list.order_by('-views_count')
+        news_list = news_list.order_by('-views')
+    
+    # Barcha taglarni olish
+    all_tags = Tag.objects.filter(is_active=True).order_by('order', 'name')
     
     # Pagination
     paginator = Paginator(news_list, 9)
@@ -309,12 +331,14 @@ def news_view(request):
         'page_obj': page_obj,
         'is_paginated': paginator.num_pages > 1,
         'videos': videos,
-        'current_category': category_filter,
+        'all_tags': all_tags,
+        'current_tag': tag_filter,
         'current_sort': sort_by,
     }
     return render(request, 'news.html', context)
 
 def news_detail(request, news_id):
+    tag = Tag.objects.filter(is_active=True)
     news = get_object_or_404(News, id=news_id, is_active=True)
     
     # Ko'rishlar sonini oshirish
@@ -333,9 +357,12 @@ def news_detail(request, news_id):
         next_news = News.objects.filter(is_active=True, created_at__gt=news.created_at).order_by('created_at').first()
     except News.DoesNotExist:
         next_news = None
+
+    tags = news.tags.filter(is_active=True)
     
     context = {
         'news': news,
+        'tags': tags,
         'additional_images': additional_images,
         'previous_news': previous_news,
         'next_news': next_news,

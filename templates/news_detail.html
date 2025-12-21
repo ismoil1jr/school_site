@@ -39,10 +39,16 @@
                     <div class="main-carousel">
                         <!-- Asosiy rasm -->
                         <div class="carousel-slide active" data-index="0">
-                            <img src="{{ news.main_image.url }}" 
-                                 alt="{{ news.title }}" 
-                                 class="main-news-image"
-                                 loading="eager">
+                            <div class="slide-image-container">
+                                <img src="{{ news.main_image.url }}" 
+                                     alt="{{ news.title }}" 
+                                     class="news-image full-viewable"
+                                     loading="eager"
+                                     data-full-image="{{ news.main_image.url }}">
+                                <button class="zoom-btn" aria-label="Rasmni kattalashtirish">
+                                    <i class="fas fa-expand"></i>
+                                </button>
+                            </div>
                             {% if news.main_image.caption %}
                             <div class="image-caption">{{ news.main_image.caption }}</div>
                             {% endif %}
@@ -51,10 +57,16 @@
                         <!-- Qo'shimcha rasmlar -->
                         {% for image in additional_images %}
                         <div class="carousel-slide" data-index="{{ forloop.counter }}">
-                            <img src="{{ image.image.url }}" 
-                                 alt="{{ image.caption|default:news.title }}" 
-                                 class="additional-news-image"
-                                 loading="lazy">
+                            <div class="slide-image-container">
+                                <img src="{{ image.image.url }}" 
+                                     alt="{{ image.caption|default:news.title }}" 
+                                     class="news-image full-viewable"
+                                     loading="lazy"
+                                     data-full-image="{{ image.image.url }}">
+                                <button class="zoom-btn" aria-label="Rasmni kattalashtirish">
+                                    <i class="fas fa-expand"></i>
+                                </button>
+                            </div>
                             {% if image.caption %}
                             <div class="image-caption">{{ image.caption }}</div>
                             {% endif %}
@@ -62,7 +74,7 @@
                         {% endfor %}
                         
                         <!-- Navigation arrows -->
-                        {% if additional_images|length > 0 %}
+                        {% if additional_images|length > 0 or additional_images|length == 0 %}
                         <button class="carousel-prev" aria-label="Oldingi rasm">
                             <i class="fas fa-chevron-left"></i>
                         </button>
@@ -77,6 +89,12 @@
                             {% for image in additional_images %}
                             <div class="indicator" data-index="{{ forloop.counter }}"></div>
                             {% endfor %}
+                        </div>
+                        
+                        <!-- Slide counter -->
+                        <div class="slide-counter">
+                            <span class="current-slide">1</span> / 
+                            <span class="total-slides">{{ additional_images|length|add:1 }}</span>
                         </div>
                     </div>
                     
@@ -121,13 +139,21 @@
                 {{ news.text|safe }}
             </div>
 
-            <!-- Tags and Share -->
+                        <!-- Tags and Share -->
             <div class="news-footer">
                 <div class="news-tags">
-                    <strong>Teg:</strong>
-                    <span class="tag-badge">{{ news.get_tag_display }}</span>
+                    <strong>Teglar:</strong>
+                    {% if tags %}
+                        {% for tag in tags %}
+                            <span class="tag-badge" style="background: {{ tag.color }}">
+                                {{ tag.name }}
+                            </span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="tag-badge">Tegsiz</span>
+                    {% endif %}
                 </div>
-                
+
                 <div class="share-buttons">
                     <span>Ulashish:</span>
                     <button class="share-btn whatsapp" data-url="{{ request.build_absolute_uri }}">
@@ -202,6 +228,29 @@
         </div>
     </section>
     {% endif %}
+</div>
+
+<!-- Fullscreen Image Modal -->
+<div class="fullscreen-modal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+        <button class="modal-close" aria-label="Yopish">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-navigation">
+            <button class="modal-prev" aria-label="Oldingi rasm">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="modal-next" aria-label="Keyingi rasm">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+        <div class="modal-image-container">
+            <img src="" alt="" class="modal-image">
+            <div class="modal-caption"></div>
+        </div>
+        <div class="modal-indicators"></div>
+    </div>
 </div>
 
 <style>
@@ -294,7 +343,7 @@
     gap: 8px;
 }
 
-/* Gallery Section */
+/* Gallery Section - IMPROVED */
 .news-gallery-section {
     margin-bottom: 40px;
 }
@@ -311,14 +360,18 @@
     }
 }
 
-/* Main Carousel */
+/* Main Carousel - FULL HEIGHT */
 .main-carousel {
     position: relative;
     border-radius: 15px;
     overflow: hidden;
     background: white;
     box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    height: 500px;
+    height: auto;
+    min-height: 400px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
 }
 
 .carousel-slide {
@@ -338,23 +391,63 @@
     position: relative;
 }
 
-.carousel-slide img {
-    width: 100%;
-    height: 85%;
-    object-fit: cover;
-    display: block;
-}
-
-.image-caption {
-    height: 15%;
-    background: rgba(0,0,0,0.8);
-    color: white;
-    padding: 15px 20px;
+.slide-image-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #f5f5f5;
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.news-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    max-height: 70vh;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.news-image:hover {
+    transform: scale(1.01);
+}
+
+.zoom-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 45px;
+    height: 45px;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    color: #333;
+    transition: all 0.3s ease;
+    z-index: 10;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.zoom-btn:hover {
+    background: #667eea;
+    color: white;
+    transform: scale(1.1);
+}
+
+.image-caption {
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 15px 20px;
     text-align: center;
     font-size: 0.95rem;
+    line-height: 1.4;
+    flex-shrink: 0;
 }
 
 /* Navigation Arrows */
@@ -391,6 +484,20 @@
 
 .carousel-next {
     right: 20px;
+}
+
+/* Slide Counter */
+.slide-counter {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    z-index: 10;
 }
 
 /* Indicators */
@@ -438,6 +545,7 @@
     opacity: 0.6;
     transition: all 0.3s;
     border: 2px solid transparent;
+    position: relative;
 }
 
 .thumbnail-item:hover,
@@ -739,23 +847,183 @@
     color: #888;
 }
 
+/* Fullscreen Modal Styles */
+.fullscreen-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.fullscreen-modal.active {
+    display: flex;
+    opacity: 1;
+}
+
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    cursor: zoom-out;
+}
+
+.modal-content {
+    position: relative;
+    z-index: 10000;
+    width: 95%;
+    height: 95%;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
+}
+
+.modal-navigation {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 10001;
+}
+
+.modal-prev,
+.modal-next {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.modal-prev:hover,
+.modal-next:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
+}
+
+.modal-image-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.modal-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    cursor: grab;
+    transition: transform 0.2s ease;
+}
+
+.modal-image.dragging {
+    cursor: grabbing;
+}
+
+.modal-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 20px;
+    text-align: center;
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+.modal-indicators {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    z-index: 10001;
+}
+
+.modal-indicator {
+    width: 12px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.modal-indicator.active {
+    background: white;
+    transform: scale(1.2);
+}
+
 /* Mobile Responsive */
 @media (max-width: 768px) {
     .breadcrumb-nav {
         margin-top: 60px;
+        padding: 12px 0;
     }
     
     .news-header h1 {
         font-size: 1.6rem;
+        padding: 0 10px;
     }
     
     .news-meta {
         flex-direction: column;
         gap: 10px;
+        font-size: 0.9rem;
     }
     
     .main-carousel {
-        height: 350px;
+        min-height: 300px;
+        max-height: 60vh;
+        border-radius: 10px;
     }
     
     .carousel-prev,
@@ -765,14 +1033,78 @@
         font-size: 1rem;
     }
     
+    .carousel-prev {
+        left: 10px;
+    }
+    
+    .carousel-next {
+        right: 10px;
+    }
+    
+    .zoom-btn {
+        width: 40px;
+        height: 40px;
+        top: 10px;
+        right: 10px;
+    }
+    
+    .slide-counter {
+        top: 10px;
+        left: 10px;
+        font-size: 0.8rem;
+        padding: 4px 12px;
+    }
+    
+    .image-caption {
+        padding: 12px 15px;
+        font-size: 0.9rem;
+    }
+    
     .news-content {
-        padding: 25px;
+        padding: 25px 20px;
         font-size: 1rem;
+        margin: 30px 0;
     }
     
     .news-footer {
         flex-direction: column;
         align-items: flex-start;
+        padding: 20px;
+    }
+    
+    .share-buttons {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    
+    .news-navigation {
+        padding: 20px;
+    }
+    
+    /* Modal mobile styles */
+    .modal-content {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+    }
+    
+    .modal-close {
+        top: 15px;
+        right: 15px;
+        width: 45px;
+        height: 45px;
+    }
+    
+    .modal-prev,
+    .modal-next {
+        width: 50px;
+        height: 50px;
+        font-size: 1.3rem;
+    }
+    
+    .modal-caption {
+        padding: 15px;
+        font-size: 0.9rem;
     }
     
     .related-grid {
@@ -786,7 +1118,8 @@
     }
     
     .main-carousel {
-        height: 300px;
+        min-height: 250px;
+        max-height: 50vh;
     }
     
     .carousel-prev,
@@ -795,13 +1128,14 @@
         height: 35px;
     }
     
-    .image-caption {
-        font-size: 0.85rem;
-        padding: 10px;
+    .news-content {
+        padding: 20px 15px;
+        font-size: 0.95rem;
     }
     
-    .news-content {
-        padding: 20px;
+    .mobile-thumbnails .thumbnail-item {
+        width: 60px;
+        height: 60px;
     }
 }
 
@@ -832,10 +1166,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const thumbnails = document.querySelectorAll('.thumbnail-item');
     const prevBtn = document.querySelector('.carousel-prev');
     const nextBtn = document.querySelector('.carousel-next');
+    const currentSlideEl = document.querySelector('.current-slide');
+    const totalSlidesEl = document.querySelector('.total-slides');
     
     let currentIndex = 0;
     let autoSlideInterval;
-    const slideDuration = 5000; // 5 seconds
+    const slideDuration = 5000;
+    
+    // Update slide counter
+    if (totalSlidesEl) {
+        totalSlidesEl.textContent = slides.length;
+    }
     
     // Show slide by index
     function showSlide(index) {
@@ -856,6 +1197,11 @@ document.addEventListener('DOMContentLoaded', function() {
         // Activate current indicator and thumbnail
         if (indicators[index]) indicators[index].classList.add('active');
         if (thumbnails[index]) thumbnails[index].classList.add('active');
+        
+        // Update slide counter
+        if (currentSlideEl) {
+            currentSlideEl.textContent = index + 1;
+        }
         
         currentIndex = index;
     }
@@ -887,7 +1233,7 @@ document.addEventListener('DOMContentLoaded', function() {
         clearInterval(autoSlideInterval);
     }
     
-    // Event listeners
+    // Event listeners for main carousel
     if (prevBtn) {
         prevBtn.addEventListener('click', function(e) {
             e.stopPropagation();
@@ -929,26 +1275,32 @@ document.addEventListener('DOMContentLoaded', function() {
     // Touch swipe for mobile
     let touchStartX = 0;
     let touchEndX = 0;
+    let touchStartY = 0;
+    let touchEndY = 0;
     
     const carousel = document.querySelector('.main-carousel');
     
     if (carousel) {
         carousel.addEventListener('touchstart', function(e) {
             touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
         });
         
         carousel.addEventListener('touchend', function(e) {
             touchEndX = e.changedTouches[0].screenX;
+            touchEndY = e.changedTouches[0].screenY;
             handleSwipe();
         });
     }
     
     function handleSwipe() {
         const swipeThreshold = 50;
-        const diff = touchStartX - touchEndX;
+        const diffX = touchStartX - touchEndX;
+        const diffY = touchStartY - touchEndY;
         
-        if (Math.abs(diff) > swipeThreshold) {
-            if (diff > 0) {
+        // Only horizontal swipes
+        if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > swipeThreshold) {
+            if (diffX > 0) {
                 // Swipe left - next
                 nextSlide();
             } else {
@@ -970,6 +1322,8 @@ document.addEventListener('DOMContentLoaded', function() {
             nextSlide();
             stopAutoSlide();
             startAutoSlide();
+        } else if (e.key === 'Escape') {
+            closeFullscreenModal();
         }
     });
     
@@ -980,12 +1334,236 @@ document.addEventListener('DOMContentLoaded', function() {
     // Start auto slide
     startAutoSlide();
     
+    // Fullscreen modal functionality
+    const fullscreenModal = document.querySelector('.fullscreen-modal');
+    const modalOverlay = document.querySelector('.modal-overlay');
+    const modalClose = document.querySelector('.modal-close');
+    const modalPrev = document.querySelector('.modal-prev');
+    const modalNext = document.querySelector('.modal-next');
+    const modalImage = document.querySelector('.modal-image');
+    const modalCaption = document.querySelector('.modal-caption');
+    const modalIndicators = document.querySelector('.modal-indicators');
+    const newsImages = document.querySelectorAll('.full-viewable');
+    
+    // Initialize modal indicators
+    function initModalIndicators() {
+        modalIndicators.innerHTML = '';
+        slides.forEach((slide, index) => {
+            const indicator = document.createElement('div');
+            indicator.className = 'modal-indicator' + (index === currentIndex ? ' active' : '');
+            indicator.setAttribute('data-index', index);
+            indicator.addEventListener('click', () => {
+                showModalSlide(index);
+            });
+            modalIndicators.appendChild(indicator);
+        });
+    }
+    
+    // Open fullscreen modal
+    function openFullscreenModal(index = currentIndex) {
+        const slide = slides[index];
+        const img = slide.querySelector('.news-image');
+        const caption = slide.querySelector('.image-caption');
+        
+        modalImage.src = img.getAttribute('data-full-image');
+        modalImage.alt = img.alt;
+        modalCaption.textContent = caption ? caption.textContent : '';
+        
+        fullscreenModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // Update modal indicators
+        showModalSlide(index);
+        
+        // Reset image transform
+        modalImage.style.transform = 'scale(1) translate(0, 0)';
+        isDragging = false;
+        startX = 0;
+        startY = 0;
+        translateX = 0;
+        translateY = 0;
+        scale = 1;
+    }
+    
+    // Close fullscreen modal
+    function closeFullscreenModal() {
+        fullscreenModal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    // Show modal slide
+    function showModalSlide(index) {
+        const slide = slides[index];
+        const img = slide.querySelector('.news-image');
+        const caption = slide.querySelector('.image-caption');
+        
+        modalImage.src = img.getAttribute('data-full-image');
+        modalImage.alt = img.alt;
+        modalCaption.textContent = caption ? caption.textContent : '';
+        
+        // Update indicators
+        document.querySelectorAll('.modal-indicator').forEach((ind, i) => {
+            ind.classList.toggle('active', i === index);
+        });
+        
+        // Reset image transform for new slide
+        modalImage.style.transform = 'scale(1) translate(0, 0)';
+        scale = 1;
+        translateX = 0;
+        translateY = 0;
+    }
+    
+    // Next modal slide
+    function nextModalSlide() {
+        let nextIndex = currentIndex + 1;
+        if (nextIndex >= slides.length) nextIndex = 0;
+        showModalSlide(nextIndex);
+        showSlide(nextIndex);
+    }
+    
+    // Previous modal slide
+    function prevModalSlide() {
+        let prevIndex = currentIndex - 1;
+        if (prevIndex < 0) prevIndex = slides.length - 1;
+        showModalSlide(prevIndex);
+        showSlide(prevIndex);
+    }
+    
+    // Event listeners for fullscreen modal
+    newsImages.forEach((img, index) => {
+        img.addEventListener('click', () => openFullscreenModal(index));
+        img.closest('.carousel-slide').addEventListener('click', (e) => {
+            if (e.target.classList.contains('news-image') || e.target.classList.contains('zoom-btn')) {
+                const slideIndex = parseInt(e.target.closest('.carousel-slide').getAttribute('data-index'));
+                openFullscreenModal(slideIndex);
+            }
+        });
+    });
+    
+    // Zoom button event
+    document.querySelectorAll('.zoom-btn').forEach((btn, index) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openFullscreenModal(index);
+        });
+    });
+    
+    if (modalOverlay) modalOverlay.addEventListener('click', closeFullscreenModal);
+    if (modalClose) modalClose.addEventListener('click', closeFullscreenModal);
+    if (modalPrev) modalPrev.addEventListener('click', prevModalSlide);
+    if (modalNext) modalNext.addEventListener('click', nextModalSlide);
+    
+    // Modal image zoom and drag functionality
+    let isDragging = false;
+    let startX, startY;
+    let translateX = 0, translateY = 0;
+    let scale = 1;
+    
+    modalImage.addEventListener('mousedown', startDrag);
+    modalImage.addEventListener('touchstart', startDragTouch);
+    
+    function startDrag(e) {
+        if (scale <= 1) return; // Only drag when zoomed in
+        isDragging = true;
+        startX = e.clientX - translateX;
+        startY = e.clientY - translateY;
+        modalImage.classList.add('dragging');
+        e.preventDefault();
+    }
+    
+    function startDragTouch(e) {
+        if (scale <= 1) return; // Only drag when zoomed in
+        isDragging = true;
+        startX = e.touches[0].clientX - translateX;
+        startY = e.touches[0].clientY - translateY;
+        modalImage.classList.add('dragging');
+        e.preventDefault();
+    }
+    
+    function drag(e) {
+        if (!isDragging) return;
+        e.preventDefault();
+        if (e.type.includes('touch')) {
+            translateX = e.touches[0].clientX - startX;
+            translateY = e.touches[0].clientY - startY;
+        } else {
+            translateX = e.clientX - startX;
+            translateY = e.clientY - startY;
+        }
+        updateImageTransform();
+    }
+    
+    function stopDrag() {
+        isDragging = false;
+        modalImage.classList.remove('dragging');
+    }
+    
+    function updateImageTransform() {
+        modalImage.style.transform = `scale(${scale}) translate(${translateX}px, ${translateY}px)`;
+    }
+    
+    // Zoom functionality
+    modalImage.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.2 : 0.2;
+        scale = Math.min(Math.max(0.5, scale + delta), 3);
+        updateImageTransform();
+    });
+    
+    // Double click zoom
+    modalImage.addEventListener('dblclick', function(e) {
+        e.preventDefault();
+        if (scale === 1) {
+            scale = 2;
+        } else {
+            scale = 1;
+            translateX = 0;
+            translateY = 0;
+        }
+        updateImageTransform();
+    });
+    
+    // Pinch zoom for touch devices
+    let initialDistance = 0;
+    
+    modalImage.addEventListener('touchstart', function(e) {
+        if (e.touches.length === 2) {
+            initialDistance = getDistance(e.touches[0], e.touches[1]);
+        }
+    });
+    
+    modalImage.addEventListener('touchmove', function(e) {
+        if (e.touches.length === 2) {
+            e.preventDefault();
+            const currentDistance = getDistance(e.touches[0], e.touches[1]);
+            const delta = (currentDistance - initialDistance) * 0.01;
+            scale = Math.min(Math.max(0.5, scale + delta), 3);
+            initialDistance = currentDistance;
+            updateImageTransform();
+        }
+    });
+    
+    function getDistance(touch1, touch2) {
+        const dx = touch1.clientX - touch2.clientX;
+        const dy = touch1.clientY - touch2.clientY;
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+    
+    // Event listeners for drag
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('mouseup', stopDrag);
+    document.addEventListener('touchmove', drag);
+    document.addEventListener('touchend', stopDrag);
+    
+    // Initialize modal indicators
+    initModalIndicators();
+    
     // Share functionality
     document.querySelectorAll('.share-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             const url = this.getAttribute('data-url');
             const title = document.title;
-            const platform = this.classList[1]; // whatsapp, telegram, facebook
+            const platform = this.classList[1];
             
             let shareUrl = '';
             

@@ -6,7 +6,7 @@
 <section class="page-header about-header">
     <div class="container">
         <h1>Maktab Yangiliklari</h1>
-        <p>So‘nggi yangiliklar, tadbirlar, e’lonlar va yutuqlar bilan tanishing</p>
+        <p>So'nggi yangiliklar, tadbirlar, e'lonlar va yutuqlar bilan tanishing</p>
     </div>
 </section>
 
@@ -15,16 +15,20 @@
     <div class="container filters-wrapper">
         <div class="filter-group">
             <button class="filter-btn active" data-filter="all">Barchasi</button>
-            <button class="filter-btn" data-filter="event">Tadbirlar</button>
-            <button class="filter-btn" data-filter="achievement">Yutuqlar</button>
-            <button class="filter-btn" data-filter="announcement">E’lonlar</button>
+            {% for tag in all_tags %}
+                <button class="filter-btn" 
+                        data-filter="{{ tag.slug }}"
+                        style="border-left-color: {{ tag.color }}">
+                    {{ tag.name }}
+                </button>
+            {% endfor %}
         </div>
 
         <div class="sort-group">
             <select id="sortNews" class="sort-select">
-                <option value="newest">Eng yangi</option>
-                <option value="popular">Mashhur</option>
-                <option value="oldest">Eng eski</option>
+                <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Eng yangi</option>
+                <option value="popular" {% if current_sort == 'popular' %}selected{% endif %}>Mashhur</option>
+                <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Eng eski</option>
             </select>
         </div>
     </div>
@@ -35,19 +39,27 @@
     <div class="container">
         {% if news %}
         <div class="news-grid" id="newsGrid">
-
             {% for item in news %}
             <a href="{% url 'news_detail' item.id %}"
                class="news-card news-grid-item"
-               data-category="{{ item.category }}"
+               data-tags="{% for tag in item.tags.all %}{{ tag.slug }} {% endfor %}"
                data-date="{{ item.created_at|date:'Y-m-d' }}"
-               data-views="{{ item.views_count }}">
-
+               data-views="{{ item.views }}">
                 <!-- IMAGE -->
                 <div class="news-image-container">
                     <img src="{{ item.main_image.url }}" alt="{{ item.title }}" class="main-image">
-                    <span class="news-tag">{{ item.get_tag_display }}</span>
-
+                    
+                    <!-- TAGS -->
+                    <div class="news-tags">
+                        {% for tag in item.tags.all|slice:":2" %}
+                        <span class="news-tag" style="background-color: {{ tag.color }};">
+                            {{ tag.name }}
+                        </span>
+                        {% endfor %}
+                        {% if item.tags.count > 2 %}
+                        <span class="news-tag-more">+{{ item.tags.count|add:"-2" }}</span>
+                        {% endif %}
+                    </div>
                 </div>
 
                 <!-- CONTENT -->
@@ -55,16 +67,14 @@
                     <h3>{{ item.title }}</h3>
                     <p>{{ item.text|striptags|truncatechars:130 }}</p>
 
-
                     <div class="news-meta">
                         <span class="news-date">
                             <i class="far fa-calendar"></i>
                             {{ item.created_at|date:"d.m.Y" }}
                         </span>
-
                         <span class="news-views">
                             <i class="fas fa-eye"></i>
-                            {{ item.views_count }}
+                            {{ item.views }}
                         </span>
                     </div>
 
@@ -74,14 +84,14 @@
                 </div>
             </a>
             {% endfor %}
-
         </div>
 
         <!-- PAGINATION -->
         {% if is_paginated %}
         <div class="pagination">
             {% if page_obj.has_previous %}
-                <a href="?page={{ page_obj.previous_page_number }}" class="pagination-btn">
+                <a href="?page={{ page_obj.previous_page_number }}{% if current_tag != 'all' %}&tag={{ current_tag }}{% endif %}{% if current_sort != 'newest' %}&sort={{ current_sort }}{% endif %}" 
+                   class="pagination-btn">
                     <i class="fas fa-chevron-left"></i> Oldingi
                 </a>
             {% endif %}
@@ -91,13 +101,15 @@
                     {% if page_obj.number == num %}
                         <span class="pagination-number active">{{ num }}</span>
                     {% else %}
-                        <a href="?page={{ num }}" class="pagination-number">{{ num }}</a>
+                        <a href="?page={{ num }}{% if current_tag != 'all' %}&tag={{ current_tag }}{% endif %}{% if current_sort != 'newest' %}&sort={{ current_sort }}{% endif %}" 
+                           class="pagination-number">{{ num }}</a>
                     {% endif %}
                 {% endfor %}
             </div>
 
             {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}" class="pagination-btn">
+                <a href="?page={{ page_obj.next_page_number }}{% if current_tag != 'all' %}&tag={{ current_tag }}{% endif %}{% if current_sort != 'newest' %}&sort={{ current_sort }}{% endif %}" 
+                   class="pagination-btn">
                     Keyingi <i class="fas fa-chevron-right"></i>
                 </a>
             {% endif %}
@@ -108,26 +120,66 @@
         <!-- EMPTY -->
         <div class="empty-state">
             <i class="fas fa-newspaper"></i>
-            <h3>Hozircha yangiliklar yo‘q</h3>
-            <p>Tez orada yangi yangiliklar qo‘shiladi</p>
+            <h3>Hozircha yangiliklar yo'q</h3>
+            <p>Tez orada yangi yangiliklar qo'shiladi</p>
             <a href="{% url 'home' %}" class="btn">Bosh sahifaga qaytish</a>
         </div>
         {% endif %}
     </div>
 </section>
 
-<!-- NEWSLETTER -->
+<!-- JavaScript for Filtering -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Filter buttons
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const sortSelect = document.getElementById('sortNews');
+    
+    // Filter button click
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const filter = this.getAttribute('data-filter');
+            
+            // Remove active class from all buttons
+            filterButtons.forEach(b => b.classList.remove('active'));
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            // Redirect with filter parameter
+            let url = new URL(window.location.href);
+            url.searchParams.set('tag', filter);
+            window.location.href = url.toString();
+        });
+    });
+    
+    // Sort select change
+    sortSelect.addEventListener('change', function() {
+        let url = new URL(window.location.href);
+        url.searchParams.set('sort', this.value);
+        window.location.href = url.toString();
+    });
+    
+    // Set active state for current tag
+    const currentTag = '{{ current_tag }}';
+    filterButtons.forEach(btn => {
+        if (btn.getAttribute('data-filter') === currentTag) {
+            btn.classList.add('active');
+        }
+    });
+});
+</script>
+
+<!-- NEWSLETTER (optional) -->
 <section class="newsletter-section">
     <div class="container newsletter-content">
         <div class="newsletter-text">
-            <h2>Yangiliklardan xabardor bo‘ling</h2>
-            <p>So‘nggi yangiliklarni email orqali oling</p>
+            <h2>Yangiliklardan xabardor bo'ling</h2>
+            <p>So'nggi yangiliklarni email orqali oling</p>
         </div>
-
         <form class="newsletter-form">
             <input type="email" placeholder="Email manzilingiz" required>
             <button type="submit" class="btn">
-                <i class="fas fa-paper-plane"></i> Obuna bo‘lish
+                <i class="fas fa-paper-plane"></i> Obuna bo'lish
             </button>
         </form>
     </div>

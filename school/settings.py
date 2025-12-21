@@ -96,7 +96,7 @@ CONTACT_EMAIL = 'maktab.contact@gmail.com'  # Asosiy kontakt email
 ADMIN_EMAIL = 'director@14maktab.uz'  # Direktor emaili
 # Telegram sozlamalari
 TELEGRAM_BOT_TOKEN = '8507518991:AAHMsAr4XS_rmk4iqPinGsCkk1YQwSgvY7c'  # BotFatherdan olingan token
-TELEGRAM_CHAT_ID = '5690099705'      # Sizning shaxsiy chat ID yoki guruh ID
+TELEGRAM_CHAT_ID = '5690099705,5551084646'      # Sizning shaxsiy chat ID yoki guruh ID
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators

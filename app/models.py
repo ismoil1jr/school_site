@@ -39,40 +39,56 @@ class School(models.Model):
 # News model
 # models.py
 
+# models.py
 from django.db import models
 from django.utils import timezone
 from ckeditor.fields import RichTextField
+from django.utils.text import slugify
+
+
+class Tag(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    slug = models.SlugField(max_length=60, unique=True, blank=True)
+    color = models.CharField(max_length=20, default="#2563eb")
+    is_active = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'name']
+        verbose_name = "Tag"
+        verbose_name_plural = "Taglar"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name
+
 
 class News(models.Model):
-    TAGS = [
-        ('sport', 'Sport'),
-        ('education', 'Ta\'lim'),
-        ('culture', 'Madaniyat'),
-        ('achievements', 'Yutuqlar'),
-        ('events', 'Tadbirlar'),
-        ('general', 'Umumiy'),
-    ]
-    
-    title = models.CharField(max_length=200, verbose_name="Sarlavha")
-    text = RichTextField(verbose_name="Matn")
-    main_image = models.ImageField(upload_to='news/main_images/', verbose_name="Asosiy rasm")
-    tag = models.CharField(max_length=20, choices=TAGS, default='general', verbose_name="Teg")
-    created_at = models.DateTimeField(default=timezone.now, verbose_name="Yaratilgan vaqt")
-    updated_at = models.DateTimeField(auto_now=True, verbose_name="Yangilangan vaqt")
-    views = models.PositiveIntegerField(default=0, verbose_name="Ko'rishlar soni")
-    is_active = models.BooleanField(default=True, verbose_name="Faol")
-    
+    title = models.CharField(max_length=200)
+    text = RichTextField()
+    main_image = models.ImageField(upload_to='news/main/')
+    tags = models.ManyToManyField(Tag, related_name='news', blank=True)
+    views = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
     class Meta:
+        ordering = ['-created_at']
         verbose_name = "Yangilik"
         verbose_name_plural = "Yangiliklar"
-        ordering = ['-created_at']
-    
+
     def __str__(self):
         return self.title
-    
+
     def increment_views(self):
         self.views += 1
         self.save(update_fields=['views'])
+
 
 class NewsImage(models.Model):
     news = models.ForeignKey(News, on_delete=models.CASCADE, related_name='additional_images')

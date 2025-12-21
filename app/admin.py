@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 from .models import (
     School, News, Students, Teacher, Video, About, Comment, 
-    Category, SchoolClass, Carousel
+    Category, SchoolClass, Carousel,Tag
 )
 
 # Carousel admin
@@ -62,6 +62,20 @@ from django.contrib import admin
 from django.utils.html import format_html
 from .models import News, NewsImage
 
+@admin.register(Tag)
+class TagAdmin(admin.ModelAdmin):
+    list_display = ['name', 'slug', 'color_preview', 'order', 'is_active']
+    list_editable = ['order', 'is_active']
+    prepopulated_fields = {'slug': ('name',)}
+    search_fields = ['name']
+
+    def color_preview(self, obj):
+        return format_html(
+            '<span style="display:inline-block;width:25px;height:25px;border-radius:50%;background:{}"></span>',
+            obj.color
+        )
+    color_preview.short_description = "Rang"
+
 class NewsImageInline(admin.TabularInline):
     model = NewsImage
     extra = 1
@@ -76,13 +90,13 @@ class NewsImageInline(admin.TabularInline):
 
 @admin.register(News)
 class NewsAdmin(admin.ModelAdmin):
-    list_display = ['title', 'tag', 'created_at', 'is_active', 'views']
-    list_filter = ['tag', 'is_active', 'created_at']
+    list_display = ['title','created_at', 'is_active', 'views']
+    list_filter = ['is_active', 'created_at','tags']
     search_fields = ['title', 'text']
     readonly_fields = ['views', 'created_at', 'updated_at']
     fieldsets = [
         ('Asosiy ma\'lumotlar', {
-            'fields': ['title', 'text', 'main_image', 'tag']
+            'fields': ['tags','title', 'text', 'main_image']
         }),
         ('Qo\'shimcha ma\'lumotlar', {
             'fields': ['is_active', 'views', 'created_at', 'updated_at']
