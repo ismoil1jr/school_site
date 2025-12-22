@@ -49,7 +49,7 @@ from django.utils.text import slugify
 class Tag(models.Model):
     name = models.CharField(max_length=50, unique=True)
     slug = models.SlugField(max_length=60, unique=True, blank=True)
-    color = models.CharField(max_length=20, default="#2563eb")
+    color = models.CharField(max_length=20, default="#ffffff")
     is_active = models.BooleanField(default=True)
     order = models.PositiveIntegerField(default=0)
 
