@@ -249,22 +249,16 @@ def contact(request):
 # ========== QOLGAN VIEW FUNKSIYALAR ==========
 
 def home(request):
-    """Bosh sahifa"""
-    # Carousel yangiliklari
     carousel_items = Carousel.objects.filter(
         is_active=True,
         news__isnull=False
     ).select_related('news').order_by('order')[:5]
-    
-    # Agar carousel bo'lmasa, so'nggi 5ta yangilik
-    if not carousel_items:
-        news_for_carousel = News.objects.filter(is_active=True)[:5]
-        if not news_for_carousel:
-            news_for_carousel = News.objects.all().order_by('-created_at')[:5]
-    else:
+
+    if carousel_items:
         news_for_carousel = [item.news for item in carousel_items]
-    
-    # Statistikalar
+    else:
+        news_for_carousel = News.objects.filter(is_active=True).order_by('-created_at')[:5]
+
     stats = {
         'total_students': Students.objects.filter(is_active=True).count(),
         'total_teachers': Teacher.objects.filter(is_active=True).count(),
@@ -272,24 +266,30 @@ def home(request):
         'established_year': 1990,
         'total_classes': SchoolClass.objects.count(),
     }
-    
-    # Ma'lumotlar
-    news = News.objects.all().order_by('-created_at')[:6]
-    top_students = Students.objects.filter(is_active=True).order_by('rank')[:5]
-    teachers = Teacher.objects.filter(is_active=True).order_by('?')[:4]
-    videos = Video.objects.filter(is_active=True).order_by('order')[:2]
-    school_info = School.objects.first()
-    
+
+    all_tags = Tag.objects.filter(is_active=True).order_by('order', 'name')
+
+    news = (
+        News.objects
+        .filter(is_active=True)
+        .prefetch_related('tags')
+        .order_by('-created_at')[:6]
+    )
+
+    top_students = Students.objects.filter(is_active=True).select_related('sinf').order_by('rank', 'ism_familya')[:5]
+    teachers = Teacher.objects.filter(is_active=True).select_related('category').order_by('ism_familya')[:6]
+
+
     context = {
         'carousel_news': news_for_carousel,
         'stats': stats,
         'news': news,
+        'all_tags': all_tags,
         'top_students': top_students,
         'teachers': teachers,
-        'videos': videos,
-        'school': school_info,
     }
     return render(request, 'index.html', context)
+
 
 # ... qolgan view funksiyalar (news_view, news_detail, students, student_detail, teachers, about) ...
 # ========== ASOSIY VIEWLAR ==========
