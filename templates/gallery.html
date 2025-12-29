@@ -1,0 +1,716 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Gallery Header -->
+<section class="page-header gallery-header">
+    <div class="container">
+        <h1>Maktab Galereyasi</h1>
+        <p>Maktab hayotidagi eng yorqin va esda qolarli lahzalar</p>
+    </div>
+</section>
+
+<!-- Gallery Filter -->
+<section class="gallery-filter">
+    <div class="container">
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">Barchasi</button>
+            <button class="filter-btn" data-filter="event">Tadbirlar</button>
+            <button class="filter-btn" data-filter="achievement">Yutuqlar</button>
+            <button class="filter-btn" data-filter="sport">Sport musobaqalari</button>
+            <button class="filter-btn" data-filter="holiday">Bayramlar</button>
+            <button class="filter-btn" data-filter="classroom">Sinf xonalari</button>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="gallerySearch" placeholder="Tadbir nomi bo'yicha qidirish...">
+            <button type="button" id="searchBtn">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Gallery Grid -->
+<section class="gallery-main">
+    <div class="container">
+        <div class="gallery-grid" id="galleryGrid">
+            {% for image in gallery_images %}
+            <div class="gallery-item" data-category="{{ image.event.category|default:'general' }}">
+                <div class="gallery-image-wrapper">
+                    <img src="{{ image.image.url }}" 
+                         alt="{{ image.event.title|default:'Maktab galereyasi' }}"
+                         loading="lazy"
+                         class="gallery-img">
+                    <div class="gallery-overlay">
+                        <div class="gallery-info">
+                            <h4>{{ image.event.title|default:'Maktab faoliyati' }}</h4>
+                            <p>{{ image.event.date|date:"d.m.Y"|default:'' }}</p>
+                        </div>
+                        <button class="view-image-btn" data-image="{{ image.image.url }}" 
+                                data-title="{{ image.event.title|default:'Maktab faoliyati' }}">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-gallery">
+                <i class="fas fa-images"></i>
+                <h3>Hozircha rasmlar yo'q</h3>
+                <p>Tez orada galereya to'ldiriladi</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="page-link">
+                    <i class="fas fa-chevron-left"></i> Oldingi
+                </a>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="page-link active">{{ num }}</span>
+                {% else %}
+                    <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="page-link">
+                    Keyingi <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div id="lightboxModal" class="lightbox-modal">
+    <div class="lightbox-content">
+        <button class="lightbox-close">&times;</button>
+        <button class="lightbox-prev"><i class="fas fa-chevron-left"></i></button>
+        <button class="lightbox-next"><i class="fas fa-chevron-right"></i></button>
+        
+        <div class="lightbox-body">
+            <img id="lightboxImage" src="" alt="">
+            <div class="lightbox-caption">
+                <h3 id="lightboxTitle"></h3>
+                <p id="lightboxDate"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Gallery Styles */
+.gallery-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 120px 0 80px;
+    text-align: center;
+    margin-top: 80px;
+}
+
+.gallery-header h1 {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    margin-bottom: 15px;
+}
+
+.gallery-filter {
+    padding: 40px 0;
+    background: #f8f9fa;
+    position: sticky;
+    top: 80px;
+    z-index: 100;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    justify-content: center;
+}
+
+.filter-btn {
+    padding: 12px 24px;
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+.search-box {
+    display: flex;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+#gallerySearch {
+    flex: 1;
+    padding: 15px 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 30px 0 0 30px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+#gallerySearch:focus {
+    border-color: #667eea;
+    outline: none;
+}
+
+#searchBtn {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 0 30px;
+    border-radius: 0 30px 30px 0;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+}
+
+#searchBtn:hover {
+    background: #764ba2;
+}
+
+.gallery-main {
+    padding: 60px 0;
+    min-height: 60vh;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.gallery-item {
+    border-radius: 15px;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: all 0.4s ease;
+}
+
+.gallery-item:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.gallery-image-wrapper {
+    position: relative;
+    height: 250px;
+    overflow: hidden;
+}
+
+.gallery-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.gallery-item:hover .gallery-img {
+    transform: scale(1.05);
+}
+
+.gallery-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+}
+
+.gallery-item:hover .gallery-overlay {
+    transform: translateY(0);
+}
+
+.gallery-info h4 {
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.gallery-info p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.view-image-btn {
+    background: rgba(255,255,255,0.9);
+    color: #333;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+}
+
+.view-image-btn:hover {
+    background: white;
+    transform: scale(1.1);
+}
+
+/* Lightbox Modal */
+.lightbox-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.95);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.lightbox-content {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    max-height: 90vh;
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s ease;
+}
+
+.lightbox-close:hover {
+    background: rgba(255,255,255,0.3);
+    transform: rotate(90deg);
+}
+
+.lightbox-prev,
+.lightbox-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s ease;
+}
+
+.lightbox-prev {
+    left: 20px;
+}
+
+.lightbox-next {
+    right: 20px;
+}
+
+.lightbox-prev:hover,
+.lightbox-next:hover {
+    background: rgba(255,255,255,0.3);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.lightbox-body {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+#lightboxImage {
+    width: 100%;
+    height: calc(100% - 100px);
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.lightbox-caption {
+    padding: 20px;
+    color: white;
+    text-align: center;
+    background: rgba(0,0,0,0.7);
+    border-radius: 0 0 10px 10px;
+}
+
+.lightbox-caption h3 {
+    margin-bottom: 5px;
+    font-size: 1.3rem;
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+}
+
+.page-link {
+    padding: 10px 20px;
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #333;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.page-link:hover,
+.page-link.active {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
+/* Empty State */
+.empty-gallery {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 80px 20px;
+    color: #666;
+}
+
+.empty-gallery i {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    color: #ddd;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Responsive Design */
+@media (min-width: 640px) {
+    .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 768px) {
+    .gallery-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .filter-buttons {
+        justify-content: center;
+    }
+}
+
+@media (min-width: 1024px) {
+    .gallery-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .gallery-image-wrapper {
+        height: 300px;
+    }
+}
+
+@media (min-width: 1280px) {
+    .gallery-grid {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .gallery-header {
+        padding: 100px 0 60px;
+    }
+    
+    .gallery-filter {
+        top: 70px;
+        padding: 30px 0;
+    }
+    
+    .filter-buttons {
+        gap: 8px;
+    }
+    
+    .filter-btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+    }
+    
+    .gallery-main {
+        padding: 40px 0;
+    }
+    
+    .gallery-image-wrapper {
+        height: 200px;
+    }
+}
+
+@media (max-width: 480px) {
+    .gallery-header h1 {
+        font-size: 2rem;
+    }
+    
+    .filter-buttons {
+        gap: 5px;
+    }
+    
+    .filter-btn {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+    }
+    
+    .gallery-image-wrapper {
+        height: 180px;
+    }
+    
+    .lightbox-prev,
+    .lightbox-next {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gallery Filter
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const galleryItems = document.querySelectorAll('.gallery-item');
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Update active button
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Filter items
+            const filter = this.getAttribute('data-filter');
+            
+            galleryItems.forEach(item => {
+                const category = item.getAttribute('data-category');
+                
+                if (filter === 'all' || category === filter) {
+                    item.style.display = 'block';
+                    setTimeout(() => {
+                        item.style.opacity = '1';
+                        item.style.transform = 'translateY(0)';
+                    }, 50);
+                } else {
+                    item.style.opacity = '0';
+                    item.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        item.style.display = 'none';
+                    }, 300);
+                }
+            });
+        });
+    });
+    
+    // Search functionality
+    const searchInput = document.getElementById('gallerySearch');
+    const searchBtn = document.getElementById('searchBtn');
+    
+    function performSearch() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        
+        galleryItems.forEach(item => {
+            const title = item.querySelector('.gallery-info h4').textContent.toLowerCase();
+            const date = item.querySelector('.gallery-info p').textContent.toLowerCase();
+            
+            if (title.includes(searchTerm) || date.includes(searchTerm)) {
+                item.style.display = 'block';
+                setTimeout(() => {
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateY(0)';
+                }, 50);
+            } else {
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    item.style.display = 'none';
+                }, 300);
+            }
+        });
+    }
+    
+    searchBtn.addEventListener('click', performSearch);
+    searchInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') {
+            performSearch();
+        }
+    });
+    
+    // Lightbox functionality
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImage = document.getElementById('lightboxImage');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxDate = document.getElementById('lightboxDate');
+    const lightboxClose = document.querySelector('.lightbox-close');
+    const viewButtons = document.querySelectorAll('.view-image-btn');
+    
+    let currentImageIndex = 0;
+    const imagesArray = Array.from(viewButtons);
+    
+    viewButtons.forEach((button, index) => {
+        button.addEventListener('click', function() {
+            const imageUrl = this.getAttribute('data-image');
+            const title = this.getAttribute('data-title');
+            const date = this.closest('.gallery-item').querySelector('.gallery-info p').textContent;
+            
+            currentImageIndex = index;
+            
+            lightboxImage.src = imageUrl;
+            lightboxImage.alt = title;
+            lightboxTitle.textContent = title;
+            lightboxDate.textContent = date;
+            
+            lightboxModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        });
+    });
+    
+    // Lightbox navigation
+    document.querySelector('.lightbox-prev').addEventListener('click', function() {
+        currentImageIndex = (currentImageIndex - 1 + imagesArray.length) % imagesArray.length;
+        navigateLightbox();
+    });
+    
+    document.querySelector('.lightbox-next').addEventListener('click', function() {
+        currentImageIndex = (currentImageIndex + 1) % imagesArray.length;
+        navigateLightbox();
+    });
+    
+    function navigateLightbox() {
+        const button = imagesArray[currentImageIndex];
+        const imageUrl = button.getAttribute('data-image');
+        const title = button.getAttribute('data-title');
+        const date = button.closest('.gallery-item').querySelector('.gallery-info p').textContent;
+        
+        lightboxImage.style.opacity = '0';
+        
+        setTimeout(() => {
+            lightboxImage.src = imageUrl;
+            lightboxImage.alt = title;
+            lightboxTitle.textContent = title;
+            lightboxDate.textContent = date;
+            
+            lightboxImage.style.opacity = '1';
+        }, 200);
+    }
+    
+    // Close lightbox
+    lightboxClose.addEventListener('click', function() {
+        lightboxModal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    });
+    
+    lightboxModal.addEventListener('click', function(e) {
+        if (e.target === lightboxModal) {
+            lightboxModal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    });
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        if (lightboxModal.style.display === 'flex') {
+            if (e.key === 'Escape') {
+                lightboxModal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            } else if (e.key === 'ArrowLeft') {
+                currentImageIndex = (currentImageIndex - 1 + imagesArray.length) % imagesArray.length;
+                navigateLightbox();
+            } else if (e.key === 'ArrowRight') {
+                currentImageIndex = (currentImageIndex + 1) % imagesArray.length;
+                navigateLightbox();
+            }
+        }
+    });
+    
+    // Auto-slide gallery items (optional)
+    let autoSlideInterval;
+    
+    function startAutoSlide() {
+        autoSlideInterval = setInterval(() => {
+            const visibleItems = Array.from(galleryItems).filter(item => 
+                item.style.display !== 'none' && 
+                item.style.opacity !== '0'
+            );
+            
+            if (visibleItems.length > 0) {
+                // Add subtle animation to random item
+                const randomItem = visibleItems[Math.floor(Math.random() * visibleItems.length)];
+                randomItem.style.transform = 'translateY(-5px) scale(1.02)';
+                
+                setTimeout(() => {
+                    randomItem.style.transform = 'translateY(0) scale(1)';
+                }, 1000);
+            }
+        }, 10000); // 10 seconds
+    }
+    
+    function stopAutoSlide() {
+        clearInterval(autoSlideInterval);
+    }
+    
+    // Start auto-slide when page loads
+    startAutoSlide();
+    
+    // Pause auto-slide when user interacts
+    document.addEventListener('mouseenter', stopAutoSlide, true);
+    document.addEventListener('mouseleave', startAutoSlide, true);
+});
+</script>
+
+{% endblock %}

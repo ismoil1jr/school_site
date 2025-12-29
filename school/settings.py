@@ -23,9 +23,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-m&-@p=gx@hbk^8vmribsp-if3t!hq58g4m74mv3%l-b_71ajk$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['maktab14test.pythonanywhere.com','127.0.0.1','maktab14.uz','www.maktab14.uz']
 
 
 # Application definition
@@ -38,7 +38,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'app'
+    'app',
+    'ckeditor',
+    'ckeditor_uploader',
 ]
 
 MIDDLEWARE = [
@@ -93,8 +95,8 @@ DEFAULT_FROM_EMAIL = 'your.maktab@gmail.com'
 CONTACT_EMAIL = 'maktab.contact@gmail.com'  # Asosiy kontakt email
 ADMIN_EMAIL = 'director@14maktab.uz'  # Direktor emaili
 # Telegram sozlamalari
-TELEGRAM_BOT_TOKEN = '8030757402:AAHTNAO_2e-rFtmYPKgNSkfnG8-sBjB2zd8'  # BotFatherdan olingan token
-TELEGRAM_CHAT_ID = '5690099705'      # Sizning shaxsiy chat ID yoki guruh ID
+TELEGRAM_BOT_TOKEN = '8507518991:AAHMsAr4XS_rmk4iqPinGsCkk1YQwSgvY7c'  # BotFatherdan olingan token
+TELEGRAM_CHAT_ID = '5690099705,5551084646'      # Sizning shaxsiy chat ID yoki guruh ID
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
@@ -139,6 +141,8 @@ STATICFILES_DIRS = [
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+CKEDITOR_UPLOAD_PATH = 'uploads/ckeditor/'
 
 
 # Default primary key field type

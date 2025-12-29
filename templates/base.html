@@ -8,38 +8,187 @@
     <title>14-maktab - Bosh sahifa</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="shortcut icon" href="{% static 'images/favicon.ico' %}" type="image/x-icon">
+    
+    <!-- Mobile uchun qo'shimcha style -->
+    <style>
+        /* Mobile nav uchun style */
+        .mobile-nav {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 80%;
+            max-width: 300px;
+            height: 100vh;
+            background: #fff;
+            z-index: 99999;
+            transition: left 0.3s ease;
+            padding-top: 70px;
+            overflow-y: auto;
+            display: block;
+        }
+
+        .mobile-nav.active {
+            left: 0;
+        }
+
+        
+        .mobile-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .mobile-nav li {
+            border-bottom: 1px solid #eee;
+        }
+        
+        .mobile-nav a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-nav a i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+            color: #2c3e50;
+        }
+        
+        .mobile-nav a:hover {
+            background: #f8f9fa;
+            color: #2c3e50;
+            padding-left: 25px;
+        }
+        
+        /* Mobile menu button */
+        .mobile-menu {
+            display: none;
+            position: relative;
+            z-index: 10000;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+            padding: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-menu:hover {
+            color: #2c3e50;
+            transform: scale(1.1);
+        }
+        
+        /* Mobile overlay */
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+        
+        .mobile-overlay.active {
+            display: block;
+        }
+        
+        /* Logo hover effect */
+        .logo {
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .logo:hover {
+            transform: scale(1.02);
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .desktop-nav {
+                display: none;
+            }
+            
+            .mobile-menu {
+                position: relative;
+                z-index: 10000;
+                display: block;
+            }
+            
+            .header .container {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .logo h1 {
+                font-size: 18px;
+            }
+            
+            .logo img {
+                width: 40px;
+                height: 40px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo h1 {
+                font-size: 16px;
+            }
+            
+            .logo img {
+                width: 35px;
+                height: 35px;
+            }
+        }
+    </style>
 </head>
 <body>
     <!-- Header qismi -->
     <header class="header">
         <div class="container">
-            <div class="logo">
+            <div class="logo" id="logo">
                 <img src="{% static 'images/photo_2025-04-30_22-29-56.jpg' %}" alt="Maktab logotipi">
                 <h1>14-maktab</h1>
             </div>
+            
+            <!-- Desktop navigatsiya -->
             <nav class="navbar desktop-nav">
                 <ul>
                     <li><a href="{% url 'home' %}">Bosh sahifa</a></li>
                     <li><a href="{% url 'news' %}">Yangiliklar</a></li>
-                    <li><a href="{% url 'teacher' %}">O'qituvchilar</a></li>
+                    <li><a href="{% url 'teachers' %}">O'qituvchilar</a></li>
                     <li><a href="{% url 'students' %}">A'lochi o'quvchilar</a></li>
-                    <li><a href="{% url 'contact' %}">Bog'lanish</a></li>
+                    <li><a href="{% url 'contact_submit' %}">Bog'lanish</a></li>
                     <li><a href="{% url 'about' %}">Maktab haqida</a></li>
                 </ul>
             </nav>
-            <nav class="navbar mobile-nav">
-                <ul>
-                    <li><a href="{% url 'home' %}">Bosh sahifa</a></li>
-                    <li><a href="{% url 'news' %}">Yangiliklar</a></li>
-                    <li><a href="{% url 'teacher' %}">O'qituvchilar</a></li>
-                    <li><a href="{% url 'students' %}">A'lochi o'quvchilar</a></li>
-                    <li><a href="{% url 'contact' %}">Bog'lanish</a></li>
-                    <li><a href="{% url 'about' %}">Maktab haqida</a></li>
-                </ul>
-            </nav>
-            <div class="mobile-menu">
+            
+            <!-- Mobile menu button -->
+            <div class="mobile-menu" id="mobileMenuBtn">
                 <i class="fas fa-bars"></i>
             </div>
+            
+            <!-- Mobil navigatsiya -->
+            <nav class="mobile-nav" id="mobileNav">
+                <ul>
+                    <li><a href="{% url 'home' %}"><i class="fas fa-home"></i> Bosh sahifa</a></li>
+                    <li><a href="{% url 'news' %}"><i class="fas fa-newspaper"></i> Yangiliklar</a></li>
+                    <li><a href="{% url 'teachers' %}"><i class="fas fa-chalkboard-teacher"></i> O'qituvchilar</a></li>
+                    <li><a href="{% url 'students' %}"><i class="fas fa-user-graduate"></i> A'lochi o'quvchilar</a></li>
+                    <li><a href="{% url 'contact_submit' %}"><i class="fas fa-envelope"></i> Bog'lanish</a></li>
+                    <li><a href="{% url 'about' %}"><i class="fas fa-info-circle"></i> Maktab haqida</a></li>
+                </ul>
+            </nav>
+            
+            <!-- Mobile overlay -->
+            <div class="mobile-overlay" id="mobileOverlay"></div>
         </div>
     </header>
 
@@ -57,10 +206,10 @@
                     <ul>
                         <li><a href="{% url 'home' %}">Bosh sahifa</a></li>
                         <li><a href="{% url 'news' %}">Yangiliklar</a></li>
-                        <li><a href="{% url 'teacher' %}">O'qituvchilar</a></li>
+                        <li><a href="{% url 'teachers' %}">O'qituvchilar</a></li>
                         <li><a href="{% url 'students' %}">A'lochi o'quvchilar</a></li>
                         <li><a href="{% url 'about' %}">Maktab haqida</a></li>
-                        <li><a href="{% url 'contact' %}">Bog'lanish</a></li>
+                        <li><a href="{% url 'contact_submit' %}">Bog'lanish</a></li>
                     </ul>
                 </div>
                 <div class="footer-section contact">
@@ -77,5 +226,64 @@
     </footer>
 
     <script src="{% static 'js/script.js' %}"></script>
+    
+    <!-- JavaScript -->
+    <script>
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileNav = document.getElementById('mobileNav');
+        const mobileOverlay = document.getElementById('mobileOverlay');
+        
+        mobileMenuBtn.addEventListener('click', function() {
+            mobileNav.classList.toggle('active');
+            mobileOverlay.classList.toggle('active');
+            document.body.style.overflow = mobileNav.classList.contains('active') ? 'hidden' : '';
+        });
+        
+        mobileOverlay.addEventListener('click', function() {
+            mobileNav.classList.remove('active');
+            mobileOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+        
+        // Mobile nav linklarini bosganda menyuni yopish
+        const mobileNavLinks = document.querySelectorAll('.mobile-nav a');
+        mobileNavLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                mobileNav.classList.remove('active');
+                mobileOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        });
+        
+        // Logo bosganda home sahifaga o'tish
+        const logo = document.getElementById('logo');
+        logo.addEventListener('click', function() {
+            window.location.href = "{% url 'home' %}";
+        });
+        
+        // Mobile navga ikon qo'shish (agar style.css da yo'q bo'lsa)
+        const desktopNavLinks = document.querySelectorAll('.desktop-nav a');
+        if (desktopNavLinks.length > 0 && !document.querySelector('.desktop-nav i')) {
+            const iconMap = {
+                'Bosh sahifa': 'fa-home',
+                'Yangiliklar': 'fa-newspaper',
+                'O\'qituvchilar': 'fa-chalkboard-teacher',
+                'A\'lochi o\'quvchilar': 'fa-user-graduate',
+                'Bog\'lanish': 'fa-envelope',
+                'Maktab haqida': 'fa-info-circle'
+            };
+            
+            desktopNavLinks.forEach(link => {
+                const text = link.textContent.trim();
+                if (iconMap[text]) {
+                    const icon = document.createElement('i');
+                    icon.className = `fas ${iconMap[text]}`;
+                    icon.style.marginRight = '8px';
+                    link.insertBefore(icon, link.firstChild);
+                }
+            });
+        }
+    </script>
 </body>
 </html>

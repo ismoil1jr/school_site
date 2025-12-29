@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Yangiliklar - 14-maktab{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <h1>Yangiliklar</h1>
+        <p>Maktabimizdagi so'nggi yangiliklar va tadbirlar</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="grid grid-3">
+            {% for item in news %}
+            <article class="card">
+                <div class="card-image">
+                    <img src="{{ item.image.url }}" alt="{{ item.title }}">
+                    <span class="card-tag">{{ item.tag }}</span>
+                </div>
+                <div class="card-content">
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.text|truncatechars:120 }}</p>
+                    <div class="card-footer">
+                        <span class="date"><i class="far fa-calendar"></i> {{ item.created_at|date:"d.m.Y" }}</span>
+                        <a href="{% url 'news_detail' item.id %}" class="link">Batafsil</a>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-newspaper"></i>
+                <h3>Yangiliklar yo'q</h3>
+                <p>Tez orada yangiliklar qo'shiladi</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -4,43 +4,1000 @@
 {% block content %}
 <!-- Sahifa sarlavhasi -->
 <section class="page-header about-header">
-    <link rel="stylesheet" href="{% static 'css/about.css' %}">
     <div class="container">
-        <h1>14-umumiy o‘rta ta’lim maktabi haqida</h1>
-        <p>Bizning maktabimiz - bilim, tarbiya va innovatsiyalar markazi</p>
+        <h1>14-Umumiy O'rta Ta'lim Maktabi</h1>
+        <p>Bilim, tarbiya va innovatsiyalar markazi - 1990-yildan buyon ta'lim sohasida yetakchi</p>
     </div>
 </section>
 
 <!-- Asosiy ma'lumotlar -->
-    <section class="about-intro">
-        <div class="container">
-            <div class="about-grid">
-                {% for ab in about %}
-                    <div class="about-content">
-                        <h2 class="section-title">{{ ab.tag }}</h2>
-                        <p class="highlight-text">{{ ab.title }}</p>
-                        <div class="mission-vision">
-                        </div>
-                        <p>{{ ab.text }}</p>
-                        <p>{{ ab.url }}</p>
-                    </div>
-
-                <div class="about-image">
-                    <img src="{{ ab.image.url }}" alt="14-maktab binosi" class="featured-image">
-                </div>
-                {% endfor %}
+<section class="about-intro">
+    <div class="container">
+        <div class="about-hero">
+            <div class="about-hero-content">
+                <h2 class="section-title">Maktabimiz Haqida</h2>
+                <p class="lead">1990-yilda tashkil etilgan 14-umumiy o'rta ta'lim maktabi - bu nafaqat bilim, balki yaxshi odam va mas'uliyatli fuqaro tarbiyalash markazi. Biz har bir o'quvchining individual qobiliyatlarini rivojlantirishga qaratilgan zamonaviy ta'lim metodlarini qo'llaymiz.</p>
+            </div>
+            <div class="about-hero-image">
+                <img src="{% static 'images/photo_2025-04-30_22-29-56.jpg' %}" alt="14-maktab binosi" class="hero-image">
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
+<!-- Missiya va Vakillik -->
+<section class="mission-vision">
+    <div class="container">
+        <div class="mission-vision-grid">
+            <div class="mission-card">
+                <div class="card-icon">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <h3>Bizning Missiyamiz</h3>
+                <p>Zamonaviy bilimlar, axloqiy qadriyatlar va jamiyat uchun foydali ko'nikmalar bilan qurollangan, ijodiy fikrlaydigan va mas'uliyatli shaxslarni tarbiyalash.</p>
+            </div>
+            
+            <div class="vision-card">
+                <div class="card-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <h3>Bizning Vakilliğimiz</h3>
+                <p>Mintaqadagi eng yaxshi ta'lim muassasalaridan biriga aylanish, innovatsion ta'lim metodlari va yuqori sifatli ta'lim bilan ajralib turuvchi maktab.</p>
+            </div>
+            
+            <div class="values-card">
+                <div class="card-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Bizning Qadriyatlarimiz</h3>
+                <p>Halollik, hurmat, mas'uliyat, jamoaviy ish va uzluksiz o'rganish. Har bir o'quvchi, o'qituvchi va ota-ona uchun xavfsiz va qulay muhit.</p>
+            </div>
+        </div>
+    </div>
+</section>
 
+<!-- Maktab tarixi -->
+<section class="school-history">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Maktab Tarixi</h2>
+            <p class="section-subtitle">1990-yildan buyon ta'lim sohasidagi sarguzashtlarimiz</p>
+        </div>
+        
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-year">1990</div>
+                <div class="timeline-content">
+                    <h4>Maktabning ochilishi</h4>
+                    <p>14-umumiy o'rta ta'lim maktabi Toshkent tumanida o'z faoliyatini boshladi. Dastlabki yillarda 500 nafar o'quvchi va 30 nafar o'qituvchidan iborat edi.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-year">2000</div>
+                <div class="timeline-content">
+                    <h4>Zamonaviy laboratoriyalar</h4>
+                    <p>Kompyuter sinfi va zamonaviy fizika-kimya laboratoriyalari ochildi. Maktab raqamlashtirish va texnologiyalarni o'qitishga yo'naltirildi.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-year">2010</div>
+                <div class="timeline-content">
+                    <h4>Xalqaro hamkorlik</h4>
+                    <p>Xalqaro ta'lim dasturlariga qo'shilish. Birinchi marta o'quvchilarimiz xalqaro olimpiadalarda qatnashdi va yutuqlarga erishdi.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-year">2020</div>
+                <div class="timeline-content">
+                    <h4>Yangi binoning ochilishi</h4>
+                    <p>Zamonaviy me'yorlarga mos yangi o'quv binosi ochildi. Sport majmuasi, kutubxona va konferensiya zallari qurildi.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-year">2024</div>
+                <div class="timeline-content">
+                    <h4>Ta'lim sifati bo'yicha yetakchi</h4>
+                    <p>Viloyatda ta'lim sifati bo'yicha 1-o'ringa chiqish. 1000 dan ortiq o'quvchi va 80 nafar malakali o'qituvchilar.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Infrastruktura -->
+<section class="infrastructure">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Infrastruktura</h2>
+            <p class="section-subtitle">Zamonaviy o'quv muhtasi va qulay sharoitlar</p>
+        </div>
+        
+        <div class="infrastructure-grid">
+            <div class="infra-card">
+                <div class="infra-icon">
+                    <i class="fas fa-laptop-code"></i>
+                </div>
+                <h4>Zamonaviy Kompyuter Sinflari</h4>
+                <p>3 ta kompyuter sinfi, har birida 25 ta zamonaviy kompyuter, interaktiv doskalar va yuqori tezlikdagi internet.</p>
+            </div>
+            
+            <div class="infra-card">
+                <div class="infra-icon">
+                    <i class="fas fa-flask"></i>
+                </div>
+                <h4>Ilmiy Laboratoriyalar</h4>
+                <p>Fizika, kimya, biologiya laboratoriyalari zamonaviy jihozlar va xavfsizlik standartlari bilan jihozlangan.</p>
+            </div>
+            
+            <div class="infra-card">
+                <div class="infra-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <h4>Kutubxona va O'quv Zali</h4>
+                <p>10,000 dan ortiq kitob, elektron resurslar, tinch o'qish va tadqiqot uchun qulay sharoitlar.</p>
+            </div>
+            
+            <div class="infra-card">
+                <div class="infra-icon">
+                    <i class="fas fa-futbol"></i>
+                </div>
+                <h4>Sport Majmuasi</h4>
+                <p>Yopiq sport zalı, futbol maydoni, basketbol va voleybol maydonlari, gimnastika zali.</p>
+            </div>
+            
+            <div class="infra-card">
+                <div class="infra-icon">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <h4>Oshxona va Kafetariya</h4>
+                <p>Sog'lom va mazali taomlar, shifokor nazorati, yuqori gigiena standartlari.</p>
+            </div>
+            
+            <div class="infra-card">
+                <div class="infra-icon">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <h4>Salomatlik Markazi</h4>
+                <p>Kunduzi shifokor, psixolog, stomatolog xizmatlari, profilaktik tekshiruvlar.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- O'qituvchilar statistikasi -->
+<section class="teacher-stats">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">O'qituvchilar Jamoasi</h2>
+            <p class="section-subtitle">Yuqori malakali va tajribali mutaxassislar</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number">80+</div>
+                <div class="stat-label">O'qituvchilar</div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-number">15+</div>
+                <div class="stat-label">O'rtacha tajriba</div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-number">45%</div>
+                <div class="stat-label">Yuqori kategoriya</div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-number">20+</div>
+                <div class="stat-label">Fan olimpiadasi g'oliblari</div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Malaka oshirish kurslari</div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-number">10+</div>
+                <div class="stat-label">Ilmiy darajalar</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Yutuqlar -->
+<section class="achievements">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Maktab Yutuqlari</h2>
+            <p class="section-subtitle">So'nggi yillarda erishgan muhim natijalar</p>
+        </div>
+        
+        <div class="achievements-grid">
+            <div class="achievement-card">
+                <div class="achievement-icon gold">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <h4>Viloyatda 1-o'rin</h4>
+                <p>2023-2024 o'quv yilida ta'lim sifati bo'yicha Toshkent viloyatida 1-o'rin</p>
+            </div>
+            
+            <div class="achievement-card">
+                <div class="achievement-icon silver">
+                    <i class="fas fa-medal"></i>
+                </div>
+                <h4>Xalqaro olimpiadalar</h4>
+                <p>5 nafar o'quvchimiz xalqaro fan olimpiadalarida oltin va kumush medallar</p>
+            </div>
+            
+            <div class="achievement-card">
+                <div class="achievement-icon bronze">
+                    <i class="fas fa-award"></i>
+                </div>
+                <h4>"Eng yaxshi maktab"</h4>
+                <p>2023-yilda "Ta'limda innovatsiyalar" tanlovida g'olib</p>
+            </div>
+            
+            <div class="achievement-card">
+                <div class="achievement-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h4>100% O'tish ko'rsatkichi</h4>
+                <p>So'nggi 5 yil davomida universitetlarga 100% o'tish natijasi</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Hamkorlar -->
+<section class="partners">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Hamkor Tashkilotlar</h2>
+            <p class="section-subtitle">Ta'lim va taraqqiyot yo'lidagi sheriklarimiz</p>
+        </div>
+        
+        <div class="partners-grid">
+            <div class="partner-logo">
+                <i class="fas fa-university"></i>
+                <span>Toshkent davlat universiteti</span>
+            </div>
+            
+            <div class="partner-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Milliy universitet</span>
+            </div>
+            
+            <div class="partner-logo">
+                <i class="fas fa-atom"></i>
+                <span>Fanlar akademiyasi</span>
+            </div>
+            
+            <div class="partner-logo">
+                <i class="fas fa-book-reader"></i>
+                <span>Respublika kutubxonasi</span>
+            </div>
+            
+            <div class="partner-logo">
+                <i class="fas fa-laptop"></i>
+                <span>IT Park</span>
+            </div>
+            
+            <div class="partner-logo">
+                <i class="fas fa-flask"></i>
+                <span>Yosh olimlar markazi</span>
+            </div>
+        </div>
+    </div>
+</section>
 
 <!-- Bog'lanish uchun -->
 <section class="contact-cta">
     <div class="container">
-        <h2>Maktabimiz haqida ko‘proq ma'lumot olishni istaysizmi?</h2>
-        <a href="{% url 'contact' %}" class="btn btn-large">Bog‘lanish</a>
+        <div class="cta-content">
+            <h2>Maktabimiz haqida ko'proq ma'lumot olishni istaysizmi?</h2>
+            <p>Qabul, ta'lim dasturlari yoki boshqa masalalar bo'yicha maslahat olish uchun biz bilan bog'laning</p>
+            <div class="cta-buttons">
+                <a href="{% url 'contact_submit' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-envelope"></i> Direktor bilan bog'lanish
+                </a>
+                <a href="tel:+99871234567" class="btn btn-outline btn-lg">
+                    <i class="fas fa-phone"></i> Telefon orqali
+                </a>
+            </div>
+        </div>
     </div>
 </section>
 
+<style>
+/* About Header */
+.about-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 120px 0 80px;
+    text-align: center;
+    margin-top: 80px;
+    position: relative;
+    overflow: hidden;
+}
+
+.about-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+    background-size: cover;
+    background-position: center;
+}
+
+.about-header .container {
+    position: relative;
+    z-index: 1;
+}
+
+.about-header h1 {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    margin-bottom: 20px;
+    color: white;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.about-header p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    max-width: 800px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* About Intro */
+.about-intro {
+    padding: 80px 0;
+    background: white;
+}
+
+.about-hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 60px;
+    align-items: center;
+}
+
+.about-hero-content .section-title {
+    font-size: 2.5rem;
+    margin-bottom: 25px;
+    text-align: left;
+}
+
+.about-hero-content .section-title::after {
+    left: 0;
+    transform: none;
+}
+
+.about-hero-content .lead {
+    font-size: 1.2rem;
+    line-height: 1.8;
+    color: #555;
+    margin-bottom: 30px;
+}
+
+.about-hero-image {
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+    position: relative;
+}
+
+.hero-image {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+    display: block;
+}
+
+/* Mission Vision */
+.mission-vision {
+    padding: 80px 0;
+    background: linear-gradient(135deg, #f8f9ff 0%, #eef1ff 100%);
+}
+
+.mission-vision-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+}
+
+.mission-card,
+.vision-card,
+.values-card {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+    text-align: center;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.mission-card:hover,
+.vision-card:hover,
+.values-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+    border-color: #667eea;
+}
+
+.card-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    font-size: 2rem;
+    color: white;
+}
+
+.mission-card h3,
+.vision-card h3,
+.values-card h3 {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.mission-card p,
+.vision-card p,
+.values-card p {
+    color: #666;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* School History */
+.school-history {
+    padding: 80px 0;
+    background: white;
+}
+
+.timeline {
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 0;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 60px;
+    display: flex;
+    align-items: center;
+}
+
+.timeline-item:nth-child(odd) {
+    flex-direction: row-reverse;
+}
+
+.timeline-year {
+    width: 100px;
+    height: 100px;
+    background: white;
+    border: 4px solid #667eea;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #667eea;
+    z-index: 1;
+    flex-shrink: 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.timeline-content {
+    flex: 1;
+    padding: 30px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    margin: 0 30px;
+    position: relative;
+}
+
+.timeline-content::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    background: white;
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.timeline-item:nth-child(even) .timeline-content::before {
+    left: -10px;
+    border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.timeline-item:nth-child(odd) .timeline-content::before {
+    right: -10px;
+    border-left: 1px solid #eee;
+    border-top: 1px solid #eee;
+}
+
+.timeline-content h4 {
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.timeline-content p {
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Infrastructure */
+.infrastructure {
+    padding: 80px 0;
+    background: linear-gradient(135deg, #f8f9ff 0%, #eef1ff 100%);
+}
+
+.infrastructure-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+}
+
+.infra-card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    text-align: center;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.infra-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    border-color: #667eea;
+}
+
+.infra-icon {
+    width: 70px;
+    height: 70px;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    font-size: 1.8rem;
+    color: #667eea;
+}
+
+.infra-card h4 {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.infra-card p {
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+/* Teacher Stats */
+.teacher-stats {
+    padding: 80px 0;
+    background: white;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 30px 20px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.stat-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    border-color: #667eea;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #667eea;
+    margin-bottom: 10px;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 1rem;
+    color: #666;
+    font-weight: 500;
+}
+
+/* Achievements */
+.achievements {
+    padding: 80px 0;
+    background: linear-gradient(135deg, #f8f9ff 0%, #eef1ff 100%);
+}
+
+.achievements-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+}
+
+.achievement-card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    text-align: center;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.achievement-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    border-color: #667eea;
+}
+
+.achievement-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    font-size: 2rem;
+    color: white;
+}
+
+.achievement-icon.gold {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+}
+
+.achievement-icon.silver {
+    background: linear-gradient(135deg, #C0C0C0 0%, #A9A9A9 100%);
+}
+
+.achievement-icon.bronze {
+    background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%);
+}
+
+.achievement-icon:not(.gold):not(.silver):not(.bronze) {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.achievement-card h4 {
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.achievement-card p {
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Partners */
+.partners {
+    padding: 80px 0;
+    background: white;
+}
+
+.partners-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 25px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.partner-logo {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 25px;
+    background: #f8f9fa;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.partner-logo:hover {
+    border-color: #667eea;
+    background: white;
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+}
+
+.partner-logo i {
+    font-size: 2.5rem;
+    color: #667eea;
+    width: 60px;
+    text-align: center;
+}
+
+.partner-logo span {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+    flex: 1;
+}
+
+/* Contact CTA */
+.contact-cta {
+    padding: 80px 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-align: center;
+}
+
+.cta-content h2 {
+    font-size: 2.2rem;
+    margin-bottom: 20px;
+    color: white;
+}
+
+.cta-content p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Responsive Design */
+@media (min-width: 768px) {
+    .about-hero {
+        grid-template-columns: 1fr 1fr;
+        gap: 80px;
+    }
+    
+    .mission-vision-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .infrastructure-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(3, 2fr);
+    }
+    
+    .achievements-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .partners-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .about-hero-content .section-title {
+        font-size: 2.8rem;
+    }
+    
+    .infrastructure-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(6, 1fr);
+    }
+    
+    .achievements-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .partners-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .about-header {
+        padding: 80px 0 40px;
+    }
+    
+    .about-header h1 {
+        font-size: 2rem;
+    }
+    
+    .about-intro {
+        padding: 60px 0;
+    }
+    
+    .timeline::before {
+        left: 30px;
+    }
+    
+    .timeline-item {
+        flex-direction: row !important;
+    }
+    
+    .timeline-year {
+        width: 80px;
+        height: 80px;
+        font-size: 1.2rem;
+        margin-right: 20px;
+    }
+    
+    .timeline-content {
+        margin: 0 0 0 20px;
+        width: calc(100% - 100px);
+    }
+    
+    .timeline-content::before {
+        left: -10px !important;
+        right: auto !important;
+        border: none !important;
+        border-right: 1px solid #eee !important;
+        border-bottom: 1px solid #eee !important;
+    }
+    
+    .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .btn-lg {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 576px) {
+    .about-hero-content .section-title {
+        font-size: 1.8rem;
+    }
+    
+    .timeline-year {
+        width: 60px;
+        height: 60px;
+        font-size: 1rem;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+    }
+    
+    .achievement-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate stats on scroll
+    const statNumbers = document.querySelectorAll('.stat-number');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const statNumber = entry.target;
+                const finalValue = parseInt(statNumber.textContent.replace('+', ''));
+                const duration = 2000;
+                const step = finalValue / (duration / 16);
+                let current = 0;
+                
+                const updateNumber = () => {
+                    current += step;
+                    if (current < finalValue) {
+                        statNumber.textContent = Math.ceil(current) + '+';
+                        requestAnimationFrame(updateNumber);
+                    } else {
+                        statNumber.textContent = finalValue + '+';
+                    }
+                };
+                
+                updateNumber();
+                observer.unobserve(statNumber);
+            }
+        });
+    }, {
+        threshold: 0.5
+    });
+    
+    statNumbers.forEach(number => {
+        observer.observe(number);
+    });
+    
+    // Timeline animation
+    const timelineItems = document.querySelectorAll('.timeline-item');
+    
+    const timelineObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateX(0)';
+            }
+        });
+    }, {
+        threshold: 0.3
+    });
+    
+    timelineItems.forEach((item, index) => {
+        item.style.opacity = '0';
+        item.style.transform = index % 2 === 0 ? 'translateX(-50px)' : 'translateX(50px)';
+        item.style.transition = 'all 0.6s ease';
+        timelineObserver.observe(item);
+    });
+    
+    // Card hover effects
+    const cards = document.querySelectorAll('.mission-card, .vision-card, .values-card, .infra-card, .achievement-card, .stat-item, .partner-logo');
+    
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.zIndex = '10';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.zIndex = '1';
+        });
+    });
+});
+</script>
+
 {% endblock %}
+[file content end]

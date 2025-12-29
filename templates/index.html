@@ -1,110 +1,1242 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% block content %}
-    <!-- Hero qismi -->
-
-    <section class="page-header about-header">
-        <link rel="stylesheet" href="{% static 'css/style.css' %}">
-        <div class="container">
-            <h1>Xush kelibsiz</h1>
-            <p>Maktabimizning rasmiy veb-saytiga xush kelibsiz. Biz bilan birga bilim va tarbiya sari!</p>
-        </div>
-    </section>
-
-
- 
-
-    <!-- Yangiliklar qismi -->
-    <section class="news-section">
-        <div class="container">
-            <h2 class="section-title">Maktabimiz Yangiliklari</h2>
-            <div class="news-grid">
-                {% for new in news %}
-                <div class="news-card">
-                    <!-- Asosiy rasm va slider -->
-                    <div class="news-image-container">
-                        <!-- Asosiy rasm (News modelidagi image) -->
-                        <img src="{{ new.image.url }}" alt="{{ new.title }}" class="main-image">
+<!-- Hero Carousel Section -->
+<section class="hero-carousel">
+    <div class="swiper-container">
+        <div class="swiper-wrapper">
+            <!-- index.html ning carousel qismi -->
+            {% for news in carousel_news %}
+            <div class="swiper-slide">
+                <div class="carousel-image">
+                    <picture>
+                        <!-- Mobile uchun -->
+                        <source media="(max-width: 768px)" 
+                                srcset="{{ news.main_image.url }}"
+                                type="image/webp">
                         
-                        <!-- Qo'shimcha rasmlar uchun slider (agar mavjud bo'lsa) -->
-                        {% if new.image.all %}
-                        <div class="news-slider">
-                            {% for image in new.image.all %}
-                            <div class="slider-image {% if forloop.first %}active{% endif %}">
-                                <img src="{{ image.image.url }}" alt="{{ image.caption|default:new.title }}">
-                            </div>
-                            {% endfor %}
-                            
-                            <button class="slider-nav prev">←</button>
-                            <button class="slider-nav next">→</button>
-                        </div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="news-content">
-                        <span class="news-tag">{{ new.tag }}</span>
-                        <h3>{{ new.title }}</h3>
-                        <p>{{ new.text|truncatechars:30 }}</p>
-                        <a href="{% url 'news_detail' new.id %}" class="read-more">Batafsil o'qish</a>
+                        <!-- Desktop uchun -->
+                        <source media="(min-width: 769px)" 
+                                srcset="{{ news.main_image.url }}"
+                                type="image/webp">
+                        
+                        <!-- Fallback -->
+                        <img src="{{ news.main_image.url }}" 
+                            alt="{{ news.title }}" 
+                            loading="eager">
+                    </picture>
+                    <div class="carousel-overlay"></div>
+                </div>
+                <div class="carousel-content">
+                    <span class="news-tag">{{ news.get_tag_display }}</span>
+                    <h2 class="carousel-title">{{ news.title }}</h2>
+                    <p class="carousel-description">{{ news.text|striptags|truncatechars:150 }}</p>
+                    <a href="{% url 'news_detail' news.id %}" class="carousel-btn">
+                        Batafsil o'qish <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Navigation buttons -->
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+        
+        <!-- Pagination dots -->
+        <div class="swiper-pagination"></div>
+    </div>
+</section>
+
+<!-- Carousel CSS -->
+<style>
+.hero-carousel {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    overflow: hidden;
+    margin-top: 70px;
+}
+
+.swiper-container {
+    width: 100%;
+    height: 100%;
+}
+
+.swiper-slide {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.carousel-image {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.carousel-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+}
+
+.carousel-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 100%);
+}
+
+.carousel-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 40px;
+    color: white;
+    z-index: 2;
+    max-width: 800px;
+}
+
+.news-tag {
+    display: inline-block;
+    padding: 6px 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.carousel-title {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    line-height: 1.2;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.carousel-description {
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+    opacity: 0.9;
+    line-height: 1.6;
+    max-width: 600px;
+}
+
+.carousel-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 30px;
+    background: white;
+    color: #333;
+    text-decoration: none;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.carousel-btn:hover {
+    background: #667eea;
+    color: white;
+    transform: translateX(10px);
+}
+
+/* Swiper Navigation */
+.swiper-button-next,
+.swiper-button-prev {
+    color: white;
+    width: 50px;
+    height: 50px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    backdrop-filter: blur(10px);
+}
+
+.swiper-button-next:after,
+.swiper-button-prev:after {
+    font-size: 1.2rem;
+}
+
+.swiper-pagination-bullet {
+    width: 12px;
+    height: 12px;
+    background: rgba(255,255,255,0.5);
+    opacity: 1;
+}
+
+.swiper-pagination-bullet-active {
+    background: white;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .hero-carousel {
+        height: 500px;
+        margin-top: 60px;
+    }
+    
+    .carousel-content {
+        padding: 25px;
+    }
+    
+    .carousel-title {
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+    }
+    
+    .carousel-description {
+        font-size: 1rem;
+        margin-bottom: 20px;
+    }
+    
+    .carousel-btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+    }
+    
+    .swiper-button-next,
+    .swiper-button-prev {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-carousel {
+        height: 400px;
+    }
+    
+    .carousel-title {
+        font-size: 1.5rem;
+    }
+    
+    .carousel-description {
+        font-size: 0.9rem;
+    }
+    
+    .news-tag {
+        padding: 4px 10px;
+        font-size: 0.7rem;
+    }
+}
+</style>
+
+<!-- Swiper JS -->
+<link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css">
+<script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const swiper = new Swiper('.swiper-container', {
+        loop: true,
+        speed: 800,
+        autoplay: {
+            delay: 5000,
+            disableOnInteraction: false,
+        },
+        pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+        },
+        navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+        },
+        effect: 'fade',
+        fadeEffect: {
+            crossFade: true
+        },
+    });
+});
+</script>
+
+<!-- Yangiliklar -->
+<section class="news-preview">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">So'nggi Yangiliklar</h2>
+            <a href="{% url 'news' %}" class="btn-view-all">
+                Barchasi <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="news-grid">
+            {% for item in news %}
+            <div class="news-card">
+                <div class="news-card-image">
+                    {% if item.main_image %}
+                        <img src="{{ item.main_image.url }}" alt="{{ item.title }}" loading="lazy">
+                    {% else %}
+                        <img src="{% static 'images/news-placeholder.jpg' %}" alt="Yangilik" loading="lazy">
+                    {% endif %}
+                    <span class="news-tag">{{ item.get_tag_display }}</span>
+                </div>
+
+                <div class="news-card-content">
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.text|striptags|truncatechars:120 }}</p>
+
+                    <div class="news-card-footer">
+                        <span class="news-date">
+                            <i class="far fa-calendar"></i>
+                            {{ item.created_at|date:"d.m.Y" }}
+                        </span>
+                        <a href="{% url 'news_detail' item.id %}" class="news-read-more">
+                            O‘qish <i class="fas fa-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
-                {% endfor %}
             </div>
-        </div>
-    </section>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-newspaper"></i>
+                <h4>Hozircha yangiliklar yo‘q</h4>
+                <p>Tez orada yangiliklar qo‘shiladi</p>
+            </div>
+            {% endfor %}
 
-    <section class="top-students">
-        <div class="container">
-            <div class="section-title">
-                <h2>Maktabimizning eng yaxshi o'quvchilari</h2>
+        </div>
+    </div>
+</section>
+
+<!-- Eng Yaxshi O'quvchilar (Faol 5 ta) -->
+<section class="top-students">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Eng Yaxshi O'quvchilar</h2>
+            <a href="{% url 'students' %}" class="btn-view-all">
+                Barchasi <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="students-leaderboard">
+            <div class="leaderboard-header">
+                <div class="rank-col">O'rin</div>
+                <div class="name-col">O'quvchi</div>
+                <div class="class-col">Sinf</div>
             </div>
             
-            <div class="students-leaderboard">
-                <div class="leaderboard-header">
-                    <div class="rank">#</div>
-                    <div class="name">Ism Familiya</div>
-                    <div class="class">Sinf</div>
-                    <div class="achievement">Yutuqlar</div>
-                </div>
-                
-                {% for student in students %}
-                    <div class="student-row top{{ forloop.counter }}">
-                        <div class="rank">{{ forloop.counter }}</div>
-                        <div class="student-info">
-                            <div class="student-image">
-                                {% if student.image %}
-                                <img src="{{ student.image.url }}" alt="O'quvchi rasmi">
-                                {% else %}
-                                <img src="{% static 'images/default_student.jpg' %}" alt="Default rasm">
-                                {% endif %}
-                            </div>
-                            <div class="name">{{ student.ism_familya }}</div>
+            {% for student in top_students|slice:":5" %}
+            <a href="{% url 'student_detail' student.id %}" class="student-row-link">
+                <div class="student-row {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% elif forloop.counter == 3 %}bronze{% endif %}" 
+                     data-student-id="{{ student.id }}">
+                    <div class="rank-col">
+                        <div class="rank-number">{{ forloop.counter }}</div>
+                    </div>
+                    <div class="name-col">
+                        <div class="student-avatar">
+                            <img src="{{ student.image.url|default:'/static/images/default-avatar.png' }}" 
+                                 alt="{{ student.ism_familya }}" loading="lazy">
                         </div>
-                        <div class="class">{{ student.sinf }}</div>
-                        <div class="achievement">
-                            <ul>
-                                <li>{{ student.yutuqlari }}</li>
-                            </ul>
+                        <div class="student-info">
+                            <h4>{{ student.ism_familya }}</h4>
+                            <span class="student-class-mobile">{{ student.sinf }}-sinf</span>
                         </div>
                     </div>
-                {% endfor %}
+                    <div class="class-col desktop-only">
+                        <span class="class-badge">{{ student.sinf }}-sinf</span>
+                    </div>
+                    <div class="achievement-col">
+                        <div class="achievement-text">
+                            {{ student.yutuqlari|truncatechars:60 }}
+                        </div>
+                    </div>
+                    <div class="arrow-col">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-user-graduate"></i>
+                <h4>O'quvchilar ma'lumotlari yo'q</h4>
+                <p>Tez orada qo'shiladi</p>
             </div>
+            {% endfor %}
         </div>
-    </section>
+    </div>
+</section>
 
-
-    <!-- Video qismi -->
-    <section class="video-section">
-        {% for vd in video %}
-            <div class="container">
-                <h2 class="section-title">{{ vd.title }}</h2>
-                <div class="video-container">
-                    <iframe width="100%" height="500" src="{{ vd.video }}" frameborder="0" allowfullscreen></iframe>
+<!-- O'qituvchilar -->
+<section class="featured-teachers">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Bizning O'qituvchilar</h2>
+            <a href="{% url 'teachers' %}" class="btn-view-all">
+                Barchasi <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="teachers-grid">
+            {% for teacher in teachers %}
+            <div class="teacher-card">
+                <div class="teacher-card-image">
+                    <img src="{{ teacher.image.url|default:'/static/images/default-teacher.png' }}" 
+                         alt="{{ teacher.ism_familya }}" loading="lazy">
+                    <div class="teacher-subject">{{ teacher.fan }}</div>
+                </div>
+                <div class="teacher-card-content">
+                    <h3>{{ teacher.ism_familya }}</h3>
+                    <p class="teacher-achievements">
+                        {{ teacher.yutuqlari|truncatechars:80 }}
+                    </p>
+                    <div class="teacher-social">
+                        {% if teacher.telegram %}
+                        <a href="{{ teacher.telegram }}" target="_blank" class="social-btn telegram">
+                            <i class="fab fa-telegram"></i>
+                        </a>
+                        {% endif %}
+                        {% if teacher.facebook %}
+                        <a href="{{ teacher.facebook }}" target="_blank" class="social-btn facebook">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        {% endif %}
+                        {% if teacher.instagram %}
+                        <a href="{{ teacher.instagram }}" target="_blank" class="social-btn instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
-        {% endfor %}
-    </section>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <h4>O'qituvchilar ma'lumotlari yo'q</h4>
+                <p>Tez orada qo'shiladi</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
 
+<!-- Videolar -->
+{% if videos %}
+<section class="videos-section">
+    <div class="container">
+        <h2 class="section-title">Maktab Videolari</h2>
+        
+        <div class="videos-grid">
+            {% for video in videos %}
+            <div class="video-card">
+                <div class="video-container">
+                    <iframe src="{{ video.video }}" 
+                            title="{{ video.title }}"
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                    </iframe>
+                </div>
+                <div class="video-info">
+                    <h3>{{ video.title }}</h3>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Maktabimizda o'qimoqchimisiz?</h2>
+            <p>Qabul va boshqa masalalar bo'yicha biz bilan bog'laning</p>
+            <div class="cta-buttons">
+                <a href="tel:+998901234567" class="btn btn-primary btn-lg">
+                    <i class="fas fa-phone"></i> Qo'ng'iroq qilish
+                </a>
+                <a href="{% url 'contact_submit' %}" class="btn btn-outline btn-lg">
+                    <i class="fas fa-envelope"></i> Xabar yuborish
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+/* Base Styles */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+/* Section Header */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #333;
+    position: relative;
+    padding-bottom: 10px;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 2px;
+}
+
+.btn-view-all {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: gap 0.3s ease;
+}
+
+.btn-view-all:hover {
+    gap: 10px;
+}
+
+/* News Preview */
+.news-preview {
+    padding: 80px 0;
+    background: #f8f9fa;
+}
+
+.news-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+}
+
+.news-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.news-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+}
+
+.news-card-image {
+    height: 250px;
+    overflow: hidden;
+    position: relative;
+}
+
+.news-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.news-card:hover .news-card-image img {
+    transform: scale(1.05);
+}
+
+.news-tag {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: #667eea;
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.news-card-content {
+    padding: 20px;
+}
+
+.news-card-content h3 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: #333;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.news-card-content p {
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.news-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+
+.news-date {
+    font-size: 0.8rem;
+    color: #888;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.news-read-more {
+    color: #667eea;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: gap 0.3s ease;
+}
+
+.news-read-more:hover {
+    gap: 8px;
+}
+
+/* Top Students - Mobile Optimized */
+.top-students {
+    padding: 80px 0;
+    background: white;
+}
+
+.students-leaderboard {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.leaderboard-header {
+    display: grid;
+    grid-template-columns: 60px 1fr 70px 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.leaderboard-header .class-col {
+    text-align: center;
+}
+
+.leaderboard-header .arrow-col {
+    text-align: center;
+}
+
+/* Student row as clickable link */
+.student-row-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: transform 0.2s ease;
+}
+
+.student-row-link:hover {
+    transform: translateY(-2px);
+}
+
+.student-row-link:hover .student-row {
+    background-color: #f8f9fa;
+}
+
+.student-row {
+    display: grid;
+    grid-template-columns: 60px 1fr 70px 40px;
+    padding: 15px 20px;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    transition: background 0.3s ease;
+    gap: 10px;
+    cursor: pointer;
+    position: relative;
+}
+
+.student-row:last-child {
+    border-bottom: none;
+}
+
+.student-row:hover {
+    background: #f8f9fa;
+}
+
+.student-row.gold {
+    background: linear-gradient(135deg, rgba(255,215,0,0.08) 0%, rgba(255,215,0,0.03) 100%);
+}
+
+.student-row.silver {
+    background: linear-gradient(135deg, rgba(192,192,192,0.08) 0%, rgba(192,192,192,0.03) 100%);
+}
+
+.student-row.bronze {
+    background: linear-gradient(135deg, rgba(205,127,50,0.08) 0%, rgba(205,127,50,0.03) 100%);
+}
+
+/* Rank column */
+.rank-col {
+    text-align: center;
+}
+
+.rank-number {
+    width: 40px;
+    height: 40px;
+    background: #f0f0f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin: 0 auto;
+    color: #333;
+}
+
+.gold .rank-number {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    color: white;
+    box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+}
+
+.silver .rank-number {
+    background: linear-gradient(135deg, #C0C0C0 0%, #A9A9A9 100%);
+    color: white;
+    box-shadow: 0 4px 10px rgba(192, 192, 192, 0.3);
+}
+
+.bronze .rank-number {
+    background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%);
+    color: white;
+    box-shadow: 0 4px 10px rgba(205, 127, 50, 0.3);
+}
+
+/* Name column - Avatar and info */
+.name-col {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow: hidden;
+}
+
+.student-avatar {
+    width: 50px;
+    height: 50px;
+    min-width: 50px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #667eea;
+    position: relative;
+    background: #f0f4ff;
+}
+
+.student-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.student-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.student-info h4 {
+    margin: 0;
+    font-size: 1rem;
+    color: #333;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+}
+
+/* Sinf class - Aligned properly */
+.class-col {
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.class-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+/* Arrow column */
+.arrow-col {
+    text-align: center;
+    color: #999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.arrow-col i {
+    font-size: 1rem;
+}
+
+/* Hide achievement column on mobile */
+.achievement-col {
+    display: none;
+}
+
+/* Teachers Grid */
+.featured-teachers {
+    padding: 80px 0;
+    background: #f8f9fa;
+}
+
+.teachers-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+}
+
+.teacher-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+}
+
+.teacher-card:hover {
+    transform: translateY(-10px);
+}
+
+.teacher-card-image {
+    position: relative;
+    height: 500px;
+    overflow: hidden;
+}
+
+.teacher-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.teacher-card:hover .teacher-card-image img {
+    transform: scale(1.05);
+}
+
+.teacher-subject {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 10px 20px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.teacher-card-content {
+    padding: 20px;
+}
+
+.teacher-card-content h3 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.teacher-achievements {
+    color: #666;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.teacher-social {
+    display: flex;
+    gap: 10px;
+}
+
+.social-btn {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-decoration: none;
+    transition: transform 0.3s ease;
+}
+
+.social-btn:hover {
+    transform: scale(1.1);
+}
+
+.social-btn.telegram { background: #0088cc; }
+.social-btn.facebook { background: #3b5998; }
+.social-btn.instagram { background: linear-gradient(45deg, #405DE6, #833AB4, #C13584, #E1306C, #FD1D1D); }
+
+/* Videos Section */
+.videos-section {
+    padding: 80px 0;
+    background: white;
+}
+
+.videos-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+}
+
+.video-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.video-container {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+}
+
+.video-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.video-info {
+    padding: 20px;
+}
+
+.video-info h3 {
+    font-size: 1.2rem;
+    margin: 0;
+    color: #333;
+}
+
+/* CTA Section */
+.cta-section {
+    padding: 80px 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-align: center;
+}
+
+.cta-content h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+
+.cta-content p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto 40px;
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-lg {
+    padding: 15px 35px;
+    font-size: 1.1rem;
+}
+
+.btn {
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: white;
+    color: #667eea;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid white;
+    color: white;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* Empty States */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    color: #ddd;
+}
+
+.empty-state h4 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: #666;
+}
+
+.empty-state p {
+    margin: 0;
+}
+
+/* Tablet Styles */
+@media (min-width: 768px) {
+    .news-grid,
+    .teachers-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
     
-{% endblock %}
+    .videos-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    /* Students leaderboard for tablet */
+    .leaderboard-header {
+        grid-template-columns: 80px 2fr 120px 80px 40px;
+    }
+    
+    .student-row {
+        grid-template-columns: 80px 2fr 120px 80px 40px;
+    }
+    
+    .student-avatar {
+        width: 60px;
+        height: 60px;
+        min-width: 60px;
+    }
+    
+    .student-info h4 {
+        font-size: 1.1rem;
+    }
+    
+    /* Show achievement column on tablet */
+    .leaderboard-header .achievement-col {
+        display: block;
+        text-align: center;
+    }
+    
+    .achievement-col {
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+    }
+    
+    .achievement-text {
+        color: #666;
+        font-size: 0.85rem;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        max-height: 2.8em;
+    }
+}
 
+/* Desktop Styles */
+@media (min-width: 992px) {
+    .news-grid,
+    .teachers-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .videos-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .section-title {
+        font-size: 2.2rem;
+    }
+    
+    .student-avatar {
+        width: 70px;
+        height: 70px;
+        min-width: 70px;
+    }
+    
+    /* Desktop leaderboard */
+    .leaderboard-header {
+        grid-template-columns: 80px 2fr 120px 2fr 40px;
+    }
+    
+    .student-row {
+        grid-template-columns: 80px 2fr 120px 2fr 40px;
+    }
+    
+    .achievement-text {
+        font-size: 0.9rem;
+        -webkit-line-clamp: 2;
+        max-height: 3em;
+    }
+}
+
+/* Large Desktop Styles */
+@media (min-width: 1200px) {
+    .news-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* Extra small devices */
+@media (max-width: 360px) {
+    .leaderboard-header {
+        grid-template-columns: 50px 1fr 60px 30px;
+        padding: 12px 15px;
+        font-size: 0.8rem;
+    }
+    
+    .student-row {
+        grid-template-columns: 50px 1fr 60px 30px;
+        padding: 12px 15px;
+        gap: 8px;
+    }
+    
+    .rank-number {
+        width: 35px;
+        height: 35px;
+        font-size: 1rem;
+    }
+    
+    .student-avatar {
+        width: 45px;
+        height: 45px;
+        min-width: 45px;
+        border-width: 2px;
+    }
+    
+    .student-info h4 {
+        font-size: 0.95rem;
+    }
+    
+    .class-badge {
+        padding: 5px 8px;
+        font-size: 0.8rem;
+    }
+    
+    .arrow-col i {
+        font-size: 0.9rem;
+    }
+}
+</style>
+
+<script>
+// Handle student row clicks
+document.addEventListener('DOMContentLoaded', function() {
+    const studentRows = document.querySelectorAll('.student-row-link');
+    
+    studentRows.forEach(link => {
+        // Add tap/click feedback
+        link.addEventListener('touchstart', function() {
+            this.style.opacity = '0.7';
+        });
+        
+        link.addEventListener('touchend', function() {
+            this.style.opacity = '1';
+        });
+        
+        link.addEventListener('mouseenter', function() {
+            const row = this.querySelector('.student-row');
+            if (row) {
+                row.style.backgroundColor = '#f8f9fa';
+            }
+        });
+        
+        link.addEventListener('mouseleave', function() {
+            const row = this.querySelector('.student-row');
+            if (row) {
+                // Reset to original background
+                const isGold = row.classList.contains('gold');
+                const isSilver = row.classList.contains('silver');
+                const isBronze = row.classList.contains('bronze');
+                
+                if (isGold) row.style.backgroundColor = '';
+                else if (isSilver) row.style.backgroundColor = '';
+                else if (isBronze) row.style.backgroundColor = '';
+                else row.style.backgroundColor = '';
+            }
+        });
+    });
+    
+    // Prevent double navigation when clicking on child elements
+    document.querySelectorAll('.student-row').forEach(row => {
+        row.addEventListener('click', function(e) {
+            const link = this.closest('.student-row-link');
+            if (link && e.target.closest('a') !== this) {
+                e.preventDefault();
+                window.location.href = link.href;
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

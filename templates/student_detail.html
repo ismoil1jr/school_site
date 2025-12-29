@@ -2,214 +2,658 @@
 {% load static %}
 
 {% block content %}
-    <title>14-maktab - {{ student_detail.ism_familya }} tafsilotlari</title>
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1>{{ student.ism_familya }}</h1>
+        <p>{{ student.sinf }}-sinf o'quvchisi</p>
+    </div>
+</section>
 
-    <!-- Page Header -->
-    <section class="page-header about-header">
-        <link rel="stylesheet" href="{% static 'css/about.css' %}">
-        <div class="container">
-            <h1>{{ student_detail.ism_familya }}</h1>
-            <p>Maktabimizning faxrli o'quvchisi haqida ko'proq bilib oling</p>
-        </div>
-    </section>
-
-    <!-- Student Details Section -->
-    <section class="student-detail">
-        <div class="container">
-            <div class="student-info-card">
-                <div class="student-image">
-                    {% if student_detail.image %}
-                        <img src="{{ student_detail.image.url }}" alt="{{ student_detail.ism_familya }} rasmi" class="profile-img">
-                    {% else %}
-                        <img src="{% static 'images/default_student.jpg' %}" alt="Default rasm" class="profile-img">
-                    {% endif %}
+<!-- Student Profile -->
+<section class="student-profile">
+    <div class="container">
+        <div class="profile-container">
+            <!-- Student Image -->
+            <div class="profile-image-section">
+                <div class="profile-image-wrapper">
+                    <img src="{{ student.image.url|default:'/static/images/default-student.png' }}" 
+                         alt="{{ student.ism_familya }}" class="profile-image" loading="lazy">
+                    <div class="profile-badge">
+                        <span class="badge-rank">{{ student.rank }}</span>
+                        <span class="badge-class">{{ student.sinf }}-sinf</span>
+                    </div>
                 </div>
-                <div class="student-details">
-                    <h2>{{ student_detail.ism_familya }}</h2>
-                    <p><strong>Sinf:</strong> {{ student_detail.sinf }}</p>
-                    <p><strong>Yutuqlar:</strong></p>
-                    <ul class="achievements-list">
-                        {% for yutuq in student_detail.yutuqlari.splitlines %}
-                            <li>{{ yutuq }}</li>
-                        {% endfor %}
-                    </ul>
+                
+                <!-- Like Button -->
+                <div class="profile-actions">
+                    <button class="share-btn" onclick="shareStudent()">
+                        <i class="fas fa-share-alt"></i> Ulashish
+                    </button>
                 </div>
             </div>
+            
+            <!-- Student Info -->
+            <div class="profile-info-section">
+                <div class="profile-header">
+                    <h2>{{ student.ism_familya }}</h2>
+                    <div class="profile-meta">
+                        <span class="meta-item">
+                            <i class="fas fa-graduation-cap"></i>
+                            {{ student.sinf }}-sinf
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-trophy"></i>
+                            O'rin: {{ student.rank }}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Achievements -->
+                <div class="achievements-section">
+                    <h3><i class="fas fa-award"></i> Yutuqlari</h3>
+                    <div class="achievements-content">
+                        {{ student.yutuqlari|linebreaks }}
+                    </div>
+                </div>
+            </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- Comments Section -->
-    <section class="comments-section">
-        <div class="container">
-            <div class="section-title">
-                <h2>Fikr va Izohlar</h2>
-            </div>
-            <!-- Comment Form -->
-            <div class="comment-form">
-                <h3>Fikringizni bildiring</h3>
-                <form method="POST">
-                    {% csrf_token %}
-                    <div class="form-group">
-                        <label for="{{ form.author.id_for_label }}">{{ form.author.label }}</label>
-                        {{ form.author }}
-                    </div>
-                    <div class="form-group">
-                        <label for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>
-                        {{ form.text }}
-                    </div>
-                    <button type="submit" class="btn-submit">Izoh qoldirish</button>
-                </form>
-            </div>
-            <!-- Comments List -->
-            <div class="comments-list">
-                {% for comment in comments %}
-                    <div class="comment">
-                        <div class="comment-header">
-                            <strong>{{ comment.author }}</strong>
-                            <span>{{ comment.created_at|date:"d.m.Y H:i" }}</span>
+<!-- Comments Section (LIKES only) -->
+<section class="comments-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Fikrlar</h2>
+            <p class="section-subtitle">O'quvchi haqida fikrlar</p>
+        </div>
+        
+        {% if comments %}
+        <div class="comments-grid">
+            {% for comment in comments %}
+            <div class="comment-card" data-comment-id="{{ comment.id }}">
+                <div class="comment-header">
+                    <div class="comment-author">
+                        <div class="author-avatar">
+                            <i class="fas fa-user-circle"></i>
                         </div>
-                        <p>{{ comment.text }}</p>
+                        <div class="author-info">
+                            <h4>{{ comment.author }}</h4>
+                            <span class="comment-date">
+                                {{ comment.created_at|date:"d.m.Y H:i" }}
+                            </span>
+                        </div>
                     </div>
-                {% empty %}
-                    <p>Hozircha izohlar yo'q. Birinchi bo'lib fikringizni bildiring!</p>
-                {% endfor %}
+                    
+                    <div class="comment-likes">
+                        <button class="like-btn" onclick="likeComment({{ comment.id }})"
+                                data-likes="{{ comment.likes }}"
+                                aria-label="Like this comment">
+                            <i class="fas fa-heart"></i>
+                            <span class="like-count">{{ comment.likes }}</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="comment-content">
+                    <p>{{ comment.text }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-comments">
+            <i class="fas fa-comments"></i>
+            <h3>Hozircha fikrlar yo'q</h3>
+            <p>Birinchi bo'lib fikr bildiring</p>
+        </div>
+        {% endif %}
+        
+        <!-- No Comment Form - Just Info -->
+        <div class="comment-info">
+            <div class="info-card">
+                <i class="fas fa-info-circle"></i>
+                <div class="info-content">
+                    <h4>Fikr qoldirish</h4>
+                    <p>Fikrlarni faqat administrator qo'shishi mumkin. Fikrlar haqida ma'lumot olish uchun maktab ma'muriyati bilan bog'laning.</p>
+                </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <style>
-        /* Inline styles for enhanced visual appeal */
-        .student-detail {
-            padding: 50px 0;
-            background: linear-gradient(135deg, #e6f0fa 0%, #b8d8ff 100%);
+<style>
+/* Page Header */
+.page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 80px 0;
+    text-align: center;
+    margin-top: 70px;
+}
+
+.page-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.page-header p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+/* Student Profile */
+.student-profile {
+    padding: 60px 0;
+    background: #f8f9fa;
+}
+
+.profile-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+@media (min-width: 992px) {
+    .profile-container {
+        grid-template-columns: 350px 1fr;
+    }
+}
+
+/* Profile Image Section */
+.profile-image-section {
+    position: relative;
+}
+
+.profile-image-wrapper {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.profile-image {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+    display: block;
+}
+
+.profile-badge {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.badge-rank {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    color: white;
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.badge-class {
+    background: rgba(255,255,255,0.9);
+    color: #333;
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-weight: 600;
+}
+
+.profile-actions {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.share-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.share-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+/* Profile Info Section */
+.profile-info-section {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.profile-header {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.profile-header h2 {
+    font-size: 2rem;
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.profile-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #666;
+    font-weight: 600;
+}
+
+.meta-item i {
+    color: #667eea;
+}
+
+/* Achievements Section */
+.achievements-section h3 {
+    font-size: 1.5rem;
+    color: #333;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.achievements-section h3 i {
+    color: #FFD700;
+}
+
+.achievements-content {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 25px;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #444;
+    border-left: 4px solid #667eea;
+}
+
+/* Comments Section */
+.comments-section {
+    padding: 80px 0;
+    background: white;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.section-header h2 {
+    font-size: 2.2rem;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.section-subtitle {
+    color: #666;
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Comments Grid */
+.comments-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 25px;
+    margin-bottom: 50px;
+}
+
+@media (min-width: 768px) {
+    .comments-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1200px) {
+    .comments-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Comment Card */
+.comment-card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    border: 1px solid #eee;
+    transition: all 0.3s ease;
+}
+
+.comment-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    border-color: #667eea;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.comment-author {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.author-avatar {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.author-info h4 {
+    margin: 0 0 5px;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.comment-date {
+    font-size: 0.85rem;
+    color: #888;
+}
+
+.comment-likes {
+    flex-shrink: 0;
+}
+
+.like-btn {
+    background: none;
+    border: 2px solid #ff6b6b;
+    color: #ff6b6b;
+    padding: 8px 15px;
+    border-radius: 25px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.like-btn:hover {
+    background: #ff6b6b;
+    color: white;
+    transform: scale(1.05);
+}
+
+.like-btn.liked {
+    background: #ff6b6b;
+    color: white;
+    border-color: #ff6b6b;
+}
+
+.like-btn i {
+    font-size: 1rem;
+}
+
+.like-count {
+    font-size: 1rem;
+}
+
+.comment-content {
+    color: #555;
+    line-height: 1.7;
+    font-size: 0.95rem;
+}
+
+.comment-content p {
+    margin: 0;
+}
+
+/* No Comments State */
+.no-comments {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+    grid-column: 1 / -1;
+}
+
+.no-comments i {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    color: #ddd;
+}
+
+.no-comments h3 {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+    color: #666;
+}
+
+.no-comments p {
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* Comment Info */
+.comment-info {
+    max-width: 800px;
+    margin: 0 auto;
+    margin-top: 40px;
+}
+
+.info-card {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 15px;
+    padding: 25px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    border-left: 4px solid #667eea;
+}
+
+.info-card i {
+    font-size: 2rem;
+    color: #667eea;
+    flex-shrink: 0;
+    margin-top: 5px;
+}
+
+.info-content h4 {
+    font-size: 1.2rem;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.info-content p {
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+}
+</style>
+
+<script>
+// Like Comment Function
+async function likeComment(commentId) {
+    const likeBtn = document.querySelector(`.like-btn[data-likes][onclick*="${commentId}"]`);
+    
+    if (!likeBtn || likeBtn.classList.contains('liked')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/students/${studentId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                comment_id: commentId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Update like count
+            likeBtn.classList.add('liked');
+            likeBtn.querySelector('.like-count').textContent = data.likes;
+            
+            // Show success message
+            showNotification('success', data.message);
+        } else {
+            showNotification('error', 'Xatolik yuz berdi');
         }
-        .student-info-card {
-            display: flex;
-            flex-wrap: wrap;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-            padding: 30px;
-            margin-top: 20px;
-            transition: transform 0.3s ease;
+    } catch (error) {
+        console.error('Error:', error);
+        showNotification('error', 'Server xatosi');
+    }
+}
+
+// Share Student Function
+function shareStudent() {
+    const shareData = {
+        title: '14-Maktab: ' + studentName,
+        text: studentName + ' - ' + studentClass + ' sinf o\'quvchisi',
+        url: window.location.href
+    };
+    
+    if (navigator.share) {
+        navigator.share(shareData)
+            .then(() => console.log('Muvaffaqiyatli ulashildi'))
+            .catch(error => console.log('Ulashish xatosi:', error));
+    } else {
+        // Fallback for browsers that don't support Web Share API
+        navigator.clipboard.writeText(window.location.href)
+            .then(() => showNotification('success', 'Link nusxalandi!'))
+            .catch(err => console.error('Nusxalash xatosi:', err));
+    }
+}
+
+// Utility Functions
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
         }
-        .student-info-card:hover {
-            transform: translateY(-5px);
-        }
-        .student-image {
-            flex: 1;
-            min-width: 250px;
-            text-align: center;
-        }
-        .profile-img {
-            width: 300px;
-            height: 300px;
-            object-fit: cover;
-            border-radius: 0; /* To'rtburchak shakl */
-            border: 3px solid #007bff;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-        }
-        .student-details {
-            flex: 2;
-            padding: 20px;
-        }
-        .student-details h2 {
-            color: #007bff;
-            margin-bottom: 20px;
-        }
-        .achievements-list {
-            list-style: none;
-            margin-left: 0;
-        }
-        .achievements-list li {
-            background: #f8f9fa;
-            padding: 10px;
-            margin-bottom: 10px;
-            border-radius: 5px;
-            transition: background 0.3s ease;
-        }
-        .achievements-list li:hover {
-            background: #e9ecef;
-        }
-        .comments-section {
-            padding: 50px 0;
-            background: #f8f9fa;
-        }
-        .comment-form {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-            margin-bottom: 30px;
-        }
-        .form-group {
-            margin-bottom: 20px;
-        }
-        .form-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #333;
-        }
-        .form-group input, .form-group textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 16px;
-            transition: border-color 0.3s ease;
-        }
-        .form-group input:focus, .form-group textarea:focus {
-            border-color: #007bff;
-            outline: none;
-        }
-        .form-group textarea {
-            height: 120px;
-            resize: vertical;
-        }
-        .btn-submit {
-            background: #007bff;
-            color: white;
-            padding: 12px 25px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: background 0.3s ease;
-        }
-        .btn-submit:hover {
-            background: #0056b3;
-        }
-        .comments-list {
-            margin-top: 20px;
-        }
-        .comment {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease;
-        }
-        .comment:hover {
-            transform: translateY(-3px);
-        }
-        .comment-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        .comment-header strong {
-            color: #007bff;
-        }
-        .comment-header span {
-            color: #666;
-            font-size: 14px;
-        }
-        .comment p {
-            margin: 0;
-            line-height: 1.6;
-        }
-    </style>
+    }
+    return cookieValue;
+}
+
+function showNotification(type, message) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.classList.add('show');
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }, 100);
+}
+
+// Add notification styles
+const style = document.createElement('style');
+style.textContent = `
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    padding: 15px 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    z-index: 10000;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.3s ease;
+}
+
+.notification.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.notification-success {
+    border-left: 4px solid #28a745;
+    color: #155724;
+}
+
+.notification-success i {
+    color: #28a745;
+}
+
+.notification-error {
+    border-left: 4px solid #dc3545;
+    color: #721c24;
+}
+
+.notification-error i {
+    color: #dc3545;
+}
+
+.notification i {
+    font-size: 1.2rem;
+}
+
+.notification span {
+    font-weight: 600;
+}
+`;
+document.head.appendChild(style);
+
+// Initialize variables from template
+const studentId = {{ student.id }};
+const studentName = "{{ student.ism_familya }}";
+const studentClass = "{{ student.sinf }}";
+</script>
 {% endblock %}

@@ -2,83 +2,187 @@
 {% load static %}
 {% block content %}
 
-    <title>14-maktab - Yangiliklar</title>
+<!-- PAGE HERO -->
+<section class="page-header about-header">
+    <div class="container">
+        <h1>Maktab Yangiliklari</h1>
+        <p>So'nggi yangiliklar, tadbirlar, e'lonlar va yutuqlar bilan tanishing</p>
+    </div>
+</section>
 
-    <section class="page-header about-header">
-        <link rel="stylesheet" href="{% static 'css/about.css' %}">
-        <div class="container">
-            <h1>Maktabimiz yangiliklari</h1>
-            <p>Bizning maktabimizda sodir bo'layotgan yangiliklar va tadbirlar haqida ma'lumotlar.</p>
+<!-- FILTER + SORT -->
+<section class="news-filters">
+    <div class="container filters-wrapper">
+        <div class="filter-group">
+            <button class="filter-btn active" data-filter="all">Barchasi</button>
+            {% for tag in all_tags %}
+                <button class="filter-btn" 
+                        data-filter="{{ tag.slug }}"
+                        style="border-left-color: {{ tag.color }}">
+                    {{ tag.name }}
+                </button>
+            {% endfor %}
         </div>
-    </section>
 
-<!-- Yangiliklar qismi -->
-    <section class="news-section">
-        <div class="container">
-            <h2 class="section-title">Yangiliklar</h2>
-            <div class="news-grid">
-                {% for new in news %}
-                <div class="news-card">
-                    <!-- Asosiy rasm va slider -->
-                    <div class="news-image-container">
-                        <!-- Asosiy rasm (News modelidagi image) -->
-                        <img src="{{ new.image.url }}" alt="{{ new.title }}" class="main-image">
-                        
-                        <!-- Qo'shimcha rasmlar uchun slider (agar mavjud bo'lsa) -->
-                        {% if new.image.all %}
-                        <div class="news-slider">
-                            {% for image in new.image.all %}
-                            <div class="slider-image {% if forloop.first %}active{% endif %}">
-                                <img src="{{ image.image.url }}" alt="{{ image.caption|default:new.title }}">
-                            </div>
-                            {% endfor %}
-                            
-                            <button class="slider-nav prev">←</button>
-                            <button class="slider-nav next">→</button>
-                        </div>
+        <div class="sort-group">
+            <select id="sortNews" class="sort-select">
+                <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Eng yangi</option>
+                <option value="popular" {% if current_sort == 'popular' %}selected{% endif %}>Mashhur</option>
+                <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Eng eski</option>
+            </select>
+        </div>
+    </div>
+</section>
+
+<!-- NEWS GRID -->
+<section class="news-section">
+    <div class="container">
+        {% if news %}
+        <div class="news-grid" id="newsGrid">
+            {% for item in news %}
+            <a href="{% url 'news_detail' item.id %}"
+               class="news-card news-grid-item"
+               data-tags="{% for tag in item.tags.all %}{{ tag.slug }} {% endfor %}"
+               data-date="{{ item.created_at|date:'Y-m-d' }}"
+               data-views="{{ item.views }}">
+                <!-- IMAGE -->
+                <div class="news-image-container">
+                    <img src="{{ item.main_image.url }}" alt="{{ item.title }}" class="main-image">
+                    
+                    <!-- TAGS -->
+                    <div class="news-tags">
+                        {% for tag in item.tags.all|slice:":2" %}
+                        <span class="news-tag" style="background-color: {{ tag.color }};">
+                            {{ tag.name }}
+                        </span>
+                        {% endfor %}
+                        {% if item.tags.count > 2 %}
+                        <span class="news-tag-more">+{{ item.tags.count|add:"-2" }}</span>
                         {% endif %}
                     </div>
-                    
-                    <div class="news-content">
-                        <span class="news-tag">{{ new.tag }}</span>
-                        <h3>{{ new.title }}</h3>
-                        <p>{{ new.text|truncatechars:10 }}</p>
-                        <a href="{% url 'news_detail' new.id %}" class="read-more">Batafsil o'qish</a>
-                    </div>
                 </div>
+
+                <!-- CONTENT -->
+                <div class="news-content">
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.text|striptags|truncatechars:130 }}</p>
+
+                    <div class="news-meta">
+                        <span class="news-date">
+                            <i class="far fa-calendar"></i>
+                            {{ item.created_at|date:"d.m.Y" }}
+                        </span>
+                        <span class="news-views">
+                            <i class="fas fa-eye"></i>
+                            {{ item.views }}
+                        </span>
+                    </div>
+
+                    <span class="read-more">
+                        Batafsil <i class="fas fa-arrow-right"></i>
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- PAGINATION -->
+        {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if current_tag != 'all' %}&tag={{ current_tag }}{% endif %}{% if current_sort != 'newest' %}&sort={{ current_sort }}{% endif %}" 
+                   class="pagination-btn">
+                    <i class="fas fa-chevron-left"></i> Oldingi
+                </a>
+            {% endif %}
+
+            <div class="pagination-numbers">
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <span class="pagination-number active">{{ num }}</span>
+                    {% else %}
+                        <a href="?page={{ num }}{% if current_tag != 'all' %}&tag={{ current_tag }}{% endif %}{% if current_sort != 'newest' %}&sort={{ current_sort }}{% endif %}" 
+                           class="pagination-number">{{ num }}</a>
+                    {% endif %}
                 {% endfor %}
             </div>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if current_tag != 'all' %}&tag={{ current_tag }}{% endif %}{% if current_sort != 'newest' %}&sort={{ current_sort }}{% endif %}" 
+                   class="pagination-btn">
+                    Keyingi <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
         </div>
-    </section>
+        {% endif %}
 
-    <!-- Video qismi -->
-    <section class="video-section">
-        {% for vd in video %}
-            <div class="container">
-                <h2 class="section-title">{{ vd.title }}</h2>
-                <div class="video-container">
-                    <iframe width="100%" height="500"> {{ vd.video }}</iframe>
-                </div>
-            </div>
-        {% endfor %}
-    </section>
+        {% else %}
+        <!-- EMPTY -->
+        <div class="empty-state">
+            <i class="fas fa-newspaper"></i>
+            <h3>Hozircha yangiliklar yo'q</h3>
+            <p>Tez orada yangi yangiliklar qo'shiladi</p>
+            <a href="{% url 'home' %}" class="btn">Bosh sahifaga qaytish</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
 
-    <style>
-        .video-container {
-            position: relative;
-            padding-bottom: 56.25%; /* 16:9 nisbat */
-            height: 0;
-            overflow: hidden;
+<!-- JavaScript for Filtering -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Filter buttons
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const sortSelect = document.getElementById('sortNews');
+    
+    // Filter button click
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const filter = this.getAttribute('data-filter');
+            
+            // Remove active class from all buttons
+            filterButtons.forEach(b => b.classList.remove('active'));
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            // Redirect with filter parameter
+            let url = new URL(window.location.href);
+            url.searchParams.set('tag', filter);
+            window.location.href = url.toString();
+        });
+    });
+    
+    // Sort select change
+    sortSelect.addEventListener('change', function() {
+        let url = new URL(window.location.href);
+        url.searchParams.set('sort', this.value);
+        window.location.href = url.toString();
+    });
+    
+    // Set active state for current tag
+    const currentTag = '{{ current_tag }}';
+    filterButtons.forEach(btn => {
+        if (btn.getAttribute('data-filter') === currentTag) {
+            btn.classList.add('active');
         }
-        
-        .responsive-iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-        }
-        </style>
+    });
+});
+</script>
 
+<!-- NEWSLETTER (optional) -->
+<section class="newsletter-section">
+    <div class="container newsletter-content">
+        <div class="newsletter-text">
+            <h2>Yangiliklardan xabardor bo'ling</h2>
+            <p>So'nggi yangiliklarni email orqali oling</p>
+        </div>
+        <form class="newsletter-form">
+            <input type="email" placeholder="Email manzilingiz" required>
+            <button type="submit" class="btn">
+                <i class="fas fa-paper-plane"></i> Obuna bo'lish
+            </button>
+        </form>
+    </div>
+</section>
 
 {% endblock %}
