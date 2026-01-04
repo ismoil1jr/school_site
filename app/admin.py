@@ -5,17 +5,6 @@ from .models import (
     Category, SchoolClass, Carousel,Tag
 )
 
-# Carousel admin
-@admin.register(Carousel)
-class CarouselAdmin(admin.ModelAdmin):
-    list_display = ['news_title', 'is_active', 'order']
-    list_editable = ['is_active', 'order']
-    list_filter = ['is_active']
-    search_fields = ['news__title']
-    
-    def news_title(self, obj):
-        return obj.news.title if obj.news else "No News"
-    news_title.short_description = 'Yangilik'
 
 # Category admin
 @admin.register(Category)
@@ -29,16 +18,6 @@ class CategoryAdmin(admin.ModelAdmin):
         return obj.teacher_set.count()
     teacher_count.short_description = "O'qituvchilar soni"
 
-# Sinf admin
-@admin.register(SchoolClass)
-class SchoolClassAdmin(admin.ModelAdmin):
-    list_display = ['name', 'order', 'student_count']
-    list_editable = ['order']
-    search_fields = ['name']
-    
-    def student_count(self, obj):
-        return obj.students_set.count()
-    student_count.short_description = "O'quvchilar soni"
 
 # Teacher admin
 @admin.register(Teacher)
@@ -111,19 +90,6 @@ class NewsAdmin(admin.ModelAdmin):
         return "Rasm yo'q"
     preview_main_image.short_description = "Asosiy rasm"
 
-@admin.register(NewsImage)
-class NewsImageAdmin(admin.ModelAdmin):
-    list_display = ['news', 'caption', 'order', 'uploaded_at']
-    list_filter = ['news', 'uploaded_at']
-    search_fields = ['caption', 'news__title']
-    list_editable = ['order']
-    
-    def preview_image(self, obj):
-        if obj.image:
-            return format_html('<img src="{}" style="max-height: 80px; max-width: 120px;" />', obj.image.url)
-        return "Rasm yo'q"
-    preview_image.short_description = "Rasm"
-
 # Students admin
 @admin.register(Students)
 class StudentsAdmin(admin.ModelAdmin):
@@ -153,21 +119,7 @@ class CommentAdmin(admin.ModelAdmin):
         return obj.text[:50] + '...' if len(obj.text) > 50 else obj.text
     short_text.short_description = 'Izoh'
 
-# Video admin
-@admin.register(Video)
-class VideoAdmin(admin.ModelAdmin):
-    list_display = ['title', 'is_active', 'order']
-    list_editable = ['is_active', 'order']
-    search_fields = ['title']
-    list_filter = ['is_active']
 
-# About admin
-@admin.register(About)
-class AboutAdmin(admin.ModelAdmin):
-    list_display = ['title', 'tag', 'order', 'is_active']
-    list_editable = ['order', 'is_active']
-    search_fields = ['title', 'tag']
-    list_filter = ['is_active']
 
 # School admin
 @admin.register(School)
@@ -183,3 +135,5 @@ class SchoolAdmin(admin.ModelAdmin):
             )
         return "No Logo"
     display_logo.short_description = 'Logo'
+
+
